@@ -10,7 +10,7 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
   <div class="tools-page">
     <header class="tools-top">
       <a class="crumb" href={home}>← {cv.person.name}</a>
-      <button class="theme" type="button" data-theme-toggle><span data-theme-label>Theme: Auto</span></button>
+      <span data-nosnippet><button class="theme" type="button" data-theme-toggle><span data-theme-label>Theme: Auto</span></button></span>
     </header>
     {brand && (
       <a class="brand-name" href="/bio-assist/">
