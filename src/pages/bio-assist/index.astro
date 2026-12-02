@@ -15,13 +15,13 @@ const sub = [...'Wet Lab Toolkit'];
       <img src="/bio-assist/icon-192.png" width="88" height="88" alt="" />
       <span class="wm">BIO-ASSIST<span class="wm-sub" aria-label="Wet Lab Toolkit">{sub.map((c) => <span aria-hidden="true" class={c === ' ' ? 'sp' : undefined}>{c === ' ' ? '' : c}</span>)}</span></span>
     </h1>
-    <p class="lead">Calculators for everyday bench work.<br /><span class="muted">Works offline; nothing you enter leaves your device.</span></p>
+    <p class="lead">Calculators for everyday bench work.<br /><span class="muted">Works offline; your entries stay on your device.</span></p>
     <p class="muted small install-hint" data-install-ios hidden>To install: tap Share, then Add to Home Screen.</p>
   </div>
 
   <div class="finder">
     <label class="sr" for="tool-search">Find a tool</label>
-    <input id="tool-search" type="search" autocomplete="off" placeholder="Find a tool: primer, dilution, gel, qPCR, A260…" aria-describedby="search-hint" />
+    <input id="tool-search" type="search" autocomplete="off" placeholder="Find a tool: primer, dilution, gel, qPCR, oligo…" aria-describedby="search-hint" />
     <p id="search-hint" class="hint muted small">Press / to search, Enter to open the first match.</p>
     <p class="recent" data-recent hidden><span class="rl">Recently used</span></p>
     <div class="chips" role="group" aria-label="Filter by category">
