@@ -58,7 +58,7 @@ const kindLabel = { talk: 'Talk', poster: 'Poster', teaching: 'Teaching', commun
 const byDate = <T extends { date?: string; year?: string; start?: string }>(arr: T[]) =>
   [...arr].sort((a, b) => (b.date ?? b.year ?? b.start ?? '').localeCompare(a.date ?? a.year ?? a.start ?? ''));
 ---
-<Base title={site.title} description={site.description} jsonLd={jsonLd}>
+<Base title={site.title} description={site.description} jsonLd={jsonLd} darkTopBar>
   <div class="shell">
     <Nav />
     <main id="main">

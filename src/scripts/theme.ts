@@ -12,5 +12,6 @@ export function bindThemeToggle() {
     if (next === 'auto') delete root.dataset.theme; else root.dataset.theme = next;
     try { next === 'auto' ? localStorage.removeItem('theme') : localStorage.setItem('theme', next); } catch {}
     render();
+    (window as { syncThemeColor?: () => void }).syncThemeColor?.();
   }));
 }

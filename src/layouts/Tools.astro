@@ -29,7 +29,7 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
       {current && (
         <aside class="side">
           <details class="side-details" data-side>
-            <summary>All tools</summary>
+            <summary>Tools</summary>
             <nav aria-label="BIO-ASSIST tools">
               {GROUPS.map((g) => (
                 <details class="grp" open={g === currentGroup} data-current={g === currentGroup ? "" : undefined}>
@@ -142,7 +142,7 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
     display: inline-flex; align-items: center; gap: var(--s3); margin: var(--s3) 0 var(--s5);
     font-size: 2.2rem; font-weight: 300; letter-spacing: -0.03em; line-height: 1; color: var(--ink);
   }
-  .brand-name img { width: 1.35em; height: 1.35em; border-radius: 0.25em; flex: none; }
+  .brand-name img { width: 1.35em; height: 1.35em; border-radius: 22%; flex: none; }
   /* letters spread edge to edge so the subtitle is exactly as wide as the BIO-ASSIST wordmark (width: 0 + min-width keeps it from widening the wordmark) */
   .brand-sub {
     display: flex; justify-content: space-between; width: 0; min-width: 100%; margin-top: 0.3em;

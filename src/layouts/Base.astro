@@ -2,8 +2,8 @@
 import '../styles/global.css';
 import { sharePhoto } from '../lib/photo';
 interface App { name: string; manifest: string; icon: string; shareImage: string; }
-interface Props { title: string; description: string; jsonLd?: object; app?: App; }
-const { title, description, jsonLd, app } = Astro.props;
+interface Props { title: string; description: string; jsonLd?: object; app?: App; darkTopBar?: boolean; }
+const { title, description, jsonLd, app, darkTopBar = false } = Astro.props;
 const share = app
   ? { src: app.shareImage, type: 'image/png', size: 512 }
   : sharePhoto && { src: sharePhoto.src, type: 'image/jpeg', size: 800 };
@@ -42,6 +42,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       </>
     )}
     <meta name="twitter:card" content="summary" />
+    {darkTopBar && (
+      <>
+        <!-- narrow screens show a darker top bar (--rail-bg); the first matching theme-color wins -->
+        <meta name="theme-color" content="#d8dce3" media="(prefers-color-scheme: light) and (max-width: 63.99rem)" />
+        <meta name="theme-color" content="#181c22" media="(prefers-color-scheme: dark) and (max-width: 63.99rem)" />
+      </>
+    )}
     <meta name="theme-color" content="#e3e6eb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1d2229" media="(prefers-color-scheme: dark)" />
     <meta name="google-site-verification" content="K4jRFVE3wXabpaNjFdNlwVQwxQDWO4JyPzRnD0_dwrQ" />
@@ -51,6 +58,18 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         const t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
       } catch (e) {}
+      // browser bar colour follows the chosen theme; on Auto the media queries above follow the device
+      window.syncThemeColor = () => {
+        const t = document.documentElement.dataset.theme;
+        const metas = [...document.querySelectorAll('meta[name="theme-color"]')];
+        metas.forEach((m) => { m.dataset.c ??= m.content; });
+        const narrow = (m) => m.getAttribute('media').includes('max-width');
+        metas.forEach((m) => {
+          const chosen = t && metas.find((x) => x.getAttribute('media').includes(t) && narrow(x) === narrow(m));
+          m.content = (chosen || m).dataset.c;
+        });
+      };
+      window.syncThemeColor();
     </script>
     <!-- GoatCounter analytics, skipped when Do Not Track is on -->
     <script is:inline>
