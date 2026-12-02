@@ -1,0 +1,20 @@
+---
+// Decimal switch icon: a petri dish whose colony is a point, or grows a tail into a comma.
+// The shape follows <html data-decimal>, so the markup needs no script of its own.
+---
+<svg class="pd" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false">
+  <circle class="dish" cx="8" cy="8" r="6.6" />
+  <circle class="colony" cx="8" cy="7" r="2.3" />
+  <path class="tail" d="M10.300 7C10.300 10.450 8 11.830 5.930 12.520C8 10.450 8.100 9.300 7.900 8.380Z" />
+</svg>
+
+<style>
+  .pd { flex: none; overflow: visible; }
+  .dish { fill: none; stroke: currentColor; stroke-width: 1.4; }
+  .colony, .tail { fill: currentColor; }
+  .colony { transform: translateY(1px); transition: transform 0.25s ease; } /* a lone point sits in the middle */
+  .tail { transform-box: view-box; transform-origin: 8px 7px; transform: scale(0); transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  :global(:root[data-decimal='comma']) .colony { transform: none; }
+  :global(:root[data-decimal='comma']) .tail { transform: scale(1); }
+  @media (prefers-reduced-motion: reduce) { .colony, .tail { transition: none; } }
+</style>

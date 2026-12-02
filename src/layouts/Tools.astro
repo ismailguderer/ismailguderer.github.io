@@ -4,6 +4,7 @@ import { cv } from '../lib/cv';
 import { TOOLS, GROUPS } from '@bio-assist/tools.js';
 import CategoryBanner from '../components/CategoryBanner.astro';
 import ThemeIcon from '../components/ThemeIcon.astro';
+import DecimalIcon from '../components/DecimalIcon.astro';
 interface Props { title: string; description: string; brand?: boolean; current?: string; wide?: boolean; }
 const { title, description, brand = true, current, wide = false } = Astro.props;
 const currentGroup = TOOLS.find((t) => t.id === current)?.group;
@@ -16,6 +17,12 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
       {!current && <a class="crumb" href={home}>← {cv.person.name}</a>}
       <span class="top-actions" data-nosnippet>
         <slot name="top" />
+        {current && (
+          <>
+            <button class="theme" type="button" data-decimal-toggle><DecimalIcon /><span data-decimal-label>Decimal: Point</span></button>
+            <span class="sep" aria-hidden="true">·</span>
+          </>
+        )}
         <button class="theme" type="button" data-theme-toggle><ThemeIcon id="tf-top" /><span data-theme-label>Theme: Auto</span></button>
       </span>
     </header>
@@ -44,6 +51,10 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
             </nav>
           </details>
           <div class="side-foot" data-nosnippet>
+            <button class="side-theme" type="button" data-decimal-toggle>
+              <DecimalIcon />
+              <span data-decimal-label>Decimal: Point</span>
+            </button>
             <button class="side-theme" type="button" data-theme-toggle>
               <ThemeIcon id="tf-side" />
               <span data-theme-label>Theme: Auto</span>
@@ -66,7 +77,9 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
 
 <script>
   import { bindThemeToggle } from '../scripts/theme';
+  import { bindDecimalToggle } from '../scripts/decimal';
   bindThemeToggle();
+  bindDecimalToggle();
   // remember the last tools opened on this device, for the overview page
   const open = document.querySelector<HTMLElement>('[data-tool-id]')?.dataset.toolId;
   if (open) {
@@ -158,6 +171,7 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
   .tools-top[data-tool-page] { justify-content: flex-end; }
   .top-actions { display: inline-flex; align-items: center; gap: var(--s3); }
   .side-foot { display: none; }
+  .sep { color: var(--muted); }
   .side-theme {
     font: inherit; font-size: 0.875rem; color: var(--muted); cursor: pointer; background: none; border: 0;
     min-height: 36px; padding: 0 var(--s3); display: inline-flex; align-items: center; gap: var(--s2);
@@ -204,7 +218,7 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
     .tools-page:has(.side) .brand-name { grid-area: brand; align-self: center; margin: var(--s4) 0 var(--s2) var(--s3); font-size: 1.8rem; white-space: nowrap; }
     .tools-page:has(.side) .brand-name img { width: 3rem; height: 3rem; }
     .tools-top[data-tool-page] { display: none; }
-    .side-foot { display: block; margin-top: var(--s5); }
+    .side-foot { display: flex; flex-direction: column; align-items: flex-start; margin-top: var(--s5); }
     .tools-page:has(.side) .side { grid-area: side; }
     .tools-page:has(.side) .tools-main { grid-area: main; }
     .tools-page:has(.side) .tools-foot { grid-column: 2; grid-row: 3; } /* content column only, so its rule does not cut across the panel */
