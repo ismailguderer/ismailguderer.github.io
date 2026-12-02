@@ -82,33 +82,3 @@ export function squiggle(width = 1200, height = 140, seed = 11): Squiggle {
   events[events.length - 1].x1 = width;
   return { d: 'M' + pts.join('L'), events };
 }
-
-// Random (unlabelled) trace, used on the 404 page.
-export function squigglePath(width = 1200, height = 140, seed = 7): string {
-  const rand = mulberry32(seed);
-  const gauss = () => {
-    const u = 1 - rand(), v = rand();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-  };
-  const step = 2;
-  const mid = height / 2;
-  const pts: string[] = [];
-  let x = 0;
-  let level = 0;
-  const openPore = 90;
-  while (x <= width) {
-    let dwell: number;
-    if (x < openPore) {
-      level = -height * 0.36;
-      dwell = openPore;
-    } else {
-      level = (rand() - 0.5) * height * 0.62;
-      dwell = 8 + Math.floor(rand() * 26);
-    }
-    for (let i = 0; i < dwell && x <= width; i += step, x += step) {
-      const y = mid + level + gauss() * height * 0.025;
-      pts.push(`${x},${y.toFixed(1)}`);
-    }
-  }
-  return 'M' + pts.join('L');
-}

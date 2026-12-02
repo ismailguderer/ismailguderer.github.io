@@ -8,6 +8,8 @@
   --muted: #565e71;
   --faint: #bcc2cf;
   --line: #d1d6df;
+  --field-bg: #f6f7f9;     /* form fields: clearly lighter than the page, with a firmer edge */
+  --field-line: #b9c0cd;
   --rail-bg: #d8dce3;     /* side menu, a step darker than the page */
   --accent: #2c6696;      /* sky blue from the portrait, deepened to pass WCAG AA on text */
   --accent-soft: #2c66961f;
@@ -33,6 +35,8 @@
   --muted: #9aa3af;
   --faint: #4a5361;
   --line: #323944;
+  --field-bg: #1d2229;
+  --field-line: #323944;
   --rail-bg: #181c22;
   --accent: #79add8;      /* same sky blue, lifted for dark backgrounds */
   --accent-soft: #79add826;
@@ -44,7 +48,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --bg: #1d2229; --surface: #262c35; --ink: #e6e9ee; --muted: #9aa3af;
-    --faint: #4a5361; --line: #323944; --rail-bg: #181c22; --accent: #79add8; --accent-soft: #79add826;
+    --faint: #4a5361; --line: #323944; --field-bg: #1d2229; --field-line: #323944; --rail-bg: #181c22; --accent: #79add8; --accent-soft: #79add826;
     --on-accent: #1a1a19; --trace: var(--accent);
     color-scheme: dark;
   }
