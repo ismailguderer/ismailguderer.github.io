@@ -2,12 +2,13 @@
 
 /* ---------- tokens ---------- */
 :root {
-  --bg: #eef1f5;          /* flow cell white */
-  --surface: #f8f9fb;
+  --bg: #e3e6eb;          /* soft grey-blue, easy on the eyes */
+  --surface: #eef0f4;
   --ink: #121726;
-  --muted: #5a6275;
-  --faint: #c9cfdb;
-  --line: #dde2ea;
+  --muted: #565e71;
+  --faint: #bcc2cf;
+  --line: #d1d6df;
+  --rail-bg: #d8dce3;     /* side menu, a step darker than the page */
   --accent: #2c6696;      /* sky blue from the portrait, deepened to pass WCAG AA on text */
   --accent-soft: #2c66961f;
   --on-accent: #ffffff;
@@ -32,6 +33,7 @@
   --muted: #9aa3af;
   --faint: #4a5361;
   --line: #323944;
+  --rail-bg: #181c22;
   --accent: #79add8;      /* same sky blue, lifted for dark backgrounds */
   --accent-soft: #79add826;
   --on-accent: #1a1a19;
@@ -42,7 +44,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --bg: #1d2229; --surface: #262c35; --ink: #e6e9ee; --muted: #9aa3af;
-    --faint: #4a5361; --line: #323944; --accent: #79add8; --accent-soft: #79add826;
+    --faint: #4a5361; --line: #323944; --rail-bg: #181c22; --accent: #79add8; --accent-soft: #79add826;
     --on-accent: #1a1a19; --trace: var(--accent);
     color-scheme: dark;
   }
@@ -90,6 +92,12 @@ main { padding: 0 var(--s4) var(--s8); }
   .shell {
     display: grid; grid-template-columns: var(--rail) minmax(0, 1fr);
     max-width: 78rem; margin: 0 auto;   /* centered on wide screens */
+    position: relative; isolation: isolate;
+  }
+  /* carry the side menu's colour out to the screen's left edge on wide screens */
+  .shell::before {
+    content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vw; width: calc(100vw + var(--rail));
+    background: var(--rail-bg);
   }
   main { padding: 0 var(--s7) var(--s9) var(--s7); }
 }

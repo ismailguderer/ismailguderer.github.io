@@ -1,26 +1,60 @@
 ---
 import Base from './Base.astro';
 import { cv } from '../lib/cv';
-interface Props { title: string; description: string; brand?: boolean; }
-const { title, description, brand = true } = Astro.props;
+import { TOOLS, GROUPS } from '@bio-assist/tools.js';
+import CategoryBanner from '../components/CategoryBanner.astro';
+import ThemeIcon from '../components/ThemeIcon.astro';
+interface Props { title: string; description: string; brand?: boolean; current?: string; wide?: boolean; }
+const { title, description, brand = true, current, wide = false } = Astro.props;
+const currentGroup = TOOLS.find((t) => t.id === current)?.group;
 const home = import.meta.env.BASE_URL;
 const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', icon: '/bio-assist/icon-180.png', shareImage: '/bio-assist/icon-maskable-512.png' };
 ---
 <Base title={title} description={description} app={app}>
-  <div class="tools-page">
-    <header class="tools-top">
-      <a class="crumb" href={home}>← {cv.person.name}</a>
-      <span data-nosnippet><button class="theme" type="button" data-theme-toggle><span data-theme-label>Theme: Auto</span></button></span>
+  <div class="tools-page" data-wide={wide ? '' : undefined} data-tool-id={current}>
+    <header class="tools-top" data-tool-page={current ? '' : undefined}>
+      {!current && <a class="crumb" href={home}>← {cv.person.name}</a>}
+      <span class="top-actions" data-nosnippet>
+        <slot name="top" />
+        <button class="theme" type="button" data-theme-toggle><ThemeIcon id="tf-top" /><span data-theme-label>Theme: Auto</span></button>
+      </span>
     </header>
     {brand && (
       <a class="brand-name" href="/bio-assist/">
         <img src="/bio-assist/icon-192.png" width="48" height="48" alt="" />
-        <span>BIO-ASSIST<span class="brand-sub">Wet Lab Toolkit</span></span>
+        <span>BIO-ASSIST<span class="brand-sub" aria-label="Wet Lab Toolkit">{[...'Wet Lab Toolkit'].map((c) => <span aria-hidden="true" class={c === ' ' ? 'sp' : undefined}>{c === ' ' ? '' : c}</span>)}</span></span>
       </a>
     )}
-    <main id="main" class="tools-main">
-      <slot />
-    </main>
+    <div class="tools-body">
+      {current && (
+        <aside class="side">
+          <details class="side-details" data-side>
+            <summary>All tools</summary>
+            <nav aria-label="BIO-ASSIST tools">
+              {GROUPS.map((g) => (
+                <details class="grp" open={g === currentGroup} data-current={g === currentGroup ? "" : undefined}>
+                  <summary><CategoryBanner group={g} bg /><span class="grp-name">{g}</span></summary>
+                  <ul>
+                    {TOOLS.filter((t) => t.group === g).map((t) => (
+                      <li><a href={`/bio-assist/${t.id}/`} aria-current={t.id === current ? 'page' : undefined}>{t.name}</a></li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </nav>
+          </details>
+          <div class="side-foot" data-nosnippet>
+            <button class="side-theme" type="button" data-theme-toggle>
+              <ThemeIcon id="tf-side" />
+              <span data-theme-label>Theme: Auto</span>
+            </button>
+          </div>
+        </aside>
+      )}
+      <main id="main" class="tools-main">
+        <slot />
+      </main>
+    </div>
     <footer class="tools-foot muted small">
       <p>
         <a href="https://github.com/ismailguderer/bio-assist" target="_blank" rel="noopener">Source on GitHub</a> ·
@@ -33,6 +67,26 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
 <script>
   import { bindThemeToggle } from '../scripts/theme';
   bindThemeToggle();
+  // remember the last tools opened on this device, for the overview page
+  const open = document.querySelector<HTMLElement>('[data-tool-id]')?.dataset.toolId;
+  if (open) {
+    try {
+      const prev: string[] = JSON.parse(localStorage.getItem('ba-recent') || '[]');
+      localStorage.setItem('ba-recent', JSON.stringify([open, ...prev.filter((x) => x !== open)].slice(0, 4)));
+    } catch {}
+  }
+  // wide screens: the tool menu is a permanent sidebar, so keep it open; narrow screens: collapsed until tapped
+  const side = document.querySelector<HTMLDetailsElement>('[data-side]');
+  if (side) {
+    const wide = matchMedia('(min-width: 64rem)');
+    const sync = () => { side.open = wide.matches; };
+    sync();
+    wide.addEventListener('change', sync);
+    // bring the current tool into view inside the sidebar only (scrollIntoView would also scroll the page)
+    const box = side.closest<HTMLElement>('.side');
+    const cur = side.querySelector<HTMLElement>('[aria-current="page"]');
+    if (box && cur && wide.matches) box.scrollTop = Math.max(0, cur.offsetTop - box.offsetTop - box.clientHeight / 2);
+  }
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/bio-assist/sw.js', { scope: '/bio-assist/' }).catch(() => {});
@@ -46,6 +100,10 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
     --site-accent: var(--accent);
     --site-on-accent: var(--on-accent);
     max-width: 46rem; margin: 0 auto; padding: 0 var(--s4);
+  }
+  .tools-page[data-wide] { max-width: 60rem; }
+  @media (min-width: 64rem) {
+    .tools-page:has(.side) { max-width: 66rem; }
   }
   .tools-page .ba.ba.ba {
     --bg-primary: var(--bg);
@@ -85,14 +143,75 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
     font-size: 2.2rem; font-weight: 300; letter-spacing: -0.03em; line-height: 1; color: var(--ink);
   }
   .brand-name img { width: 1.35em; height: 1.35em; border-radius: 0.25em; flex: none; }
+  /* letters spread edge to edge so the subtitle is exactly as wide as the BIO-ASSIST wordmark (width: 0 + min-width keeps it from widening the wordmark) */
   .brand-sub {
-    display: block; margin-top: 0.1em; margin-left: 0.15em; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.2em;
-    text-transform: uppercase; color: var(--accent);
+    display: flex; justify-content: space-between; width: 0; min-width: 100%; margin-top: 0.3em;
+    font-size: 0.43em; font-weight: 500; line-height: 1; text-transform: uppercase; color: var(--accent);
   }
-  .brand-name:hover { text-decoration: none; color: var(--accent); }
-  .theme { font: inherit; font-size: 0.95rem; background: none; border: 0; cursor: pointer; padding: 0; }
+  .brand-sub .sp { width: 0; }
+  /* on hover the wordmark and its subtitle trade colours */
+  .brand-name, .brand-sub { transition: color 0.2s ease; }
+  .brand-name:hover, .brand-name:focus-visible { text-decoration: none; color: var(--accent); }
+  .brand-name:hover .brand-sub, .brand-name:focus-visible .brand-sub { color: var(--ink); }
+  .theme { font: inherit; font-size: 0.95rem; background: none; border: 0; cursor: pointer; padding: 0; gap: var(--s2); }
   .theme:hover { color: var(--accent); }
-  .tools-main { padding: 0 0 var(--s7); }
+  .tools-top[data-tool-page] { justify-content: flex-end; }
+  .top-actions { display: inline-flex; align-items: center; gap: var(--s3); }
+  .side-foot { display: none; }
+  .side-theme {
+    font: inherit; font-size: 0.875rem; color: var(--muted); cursor: pointer; background: none; border: 0;
+    min-height: 36px; padding: 0 var(--s3); display: inline-flex; align-items: center; gap: var(--s2);
+  }
+  .side-theme:hover { color: var(--accent); }
+  .tools-main { padding: 0 0 var(--s7); min-width: 0; }
+  .side { margin-bottom: var(--s4); }
+  .side-details > summary {
+    min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600;
+    padding: 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
+  }
+  .side nav { margin-top: var(--s3); }
+  .grp summary {
+    display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-top: var(--s2); padding: 0 var(--s3);
+    cursor: pointer; list-style: none; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  }
+  .grp summary { position: relative; border-radius: var(--r); overflow: hidden; }
+  .grp-name { position: relative; z-index: 1; }
+  .grp summary:hover :global(.banner.bg), .grp summary:focus-visible :global(.banner.bg) { opacity: 0.3; }
+  .grp summary::-webkit-details-marker { display: none; }
+  .grp summary::after { content: ''; width: 0.4em; height: 0.4em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-right: 0.2em; transition: transform 0.15s; position: relative; z-index: 1; }
+  .grp[open] summary::after { transform: rotate(-135deg); }
+  .grp summary:hover, .grp[data-current] summary { color: var(--accent); }
+  .side a {
+    display: flex; align-items: center; min-height: 36px; padding: 0 var(--s3);
+    border-left: 2px solid transparent; border-radius: 0 var(--r) var(--r) 0; font-size: 0.9rem; color: var(--ink);
+  }
+  .side a:hover { text-decoration: none; background: var(--accent-soft); color: var(--accent); }
+  .side a[aria-current='page'] { border-left-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  @media (min-width: 64rem) {
+    /* brand over the menu column; the content starts at the very top beside both */
+    .tools-page:has(.side) {
+      display: grid; grid-template-columns: 14rem minmax(0, 46rem); column-gap: var(--s7); align-items: start;
+      grid-template-areas: 'brand main' 'side main' 'foot foot'; grid-template-rows: auto 1fr auto; padding-top: var(--s5);
+    }
+    /* the menu column is a darker panel, carried out to the screen's left edge (page is centred) */
+    .tools-page:has(.side) { position: relative; isolation: isolate; }
+    .tools-page:has(.side)::before {
+      content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vw;
+      width: calc(100vw + var(--s4) + 14rem + var(--s7) / 2);
+      background: var(--rail-bg); border-right: 1px solid var(--line);
+    }
+    .tools-page:has(.side) .tools-body { display: contents; }
+    .tools-page:has(.side) .brand-name { grid-area: brand; align-self: center; margin: var(--s4) 0 var(--s2) var(--s3); font-size: 1.8rem; white-space: nowrap; }
+    .tools-page:has(.side) .brand-name img { width: 3rem; height: 3rem; }
+    .tools-top[data-tool-page] { display: none; }
+    .side-foot { display: block; margin-top: var(--s5); }
+    .tools-page:has(.side) .side { grid-area: side; }
+    .tools-page:has(.side) .tools-main { grid-area: main; }
+    .tools-page:has(.side) .tools-foot { grid-column: 2; grid-row: 3; } /* content column only, so its rule does not cut across the panel */
+    .side { position: sticky; top: var(--s4); max-height: calc(100vh - 2 * var(--s4)); overflow-y: auto; margin: 0; overscroll-behavior: contain; }
+    .side-details > summary { display: none; }
+    .side nav { margin-top: 0; }
+  }
   .tools-foot {
     display: flex; justify-content: flex-end;
     padding: var(--s4) 0 var(--s6); border-top: 1px solid var(--line);

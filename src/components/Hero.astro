@@ -46,7 +46,7 @@ const pct = (x: number) => `${((x / W) * 100).toFixed(3)}%`;
 
   <a class="app" href="/bio-assist/">
     <img src="/bio-assist/icon-192.png" width="44" height="44" alt="" />
-    <span class="app-text">BIO-ASSIST<span class="app-sub">Wet Lab Toolkit</span></span>
+    <span class="app-text">BIO-ASSIST<span class="app-sub" aria-label="Wet Lab Toolkit">{[...'Wet Lab Toolkit'].map((c) => <span aria-hidden="true" class={c === ' ' ? 'sp' : undefined}>{c === ' ' ? '' : c}</span>)}</span></span>
     <span class="app-go" aria-hidden="true">→</span>
   </a>
 
@@ -67,10 +67,10 @@ const pct = (x: number) => `${((x / W) * 100).toFixed(3)}%`;
 
 <style>
   .hero { position: relative; padding-top: var(--s7); max-width: 58rem; }
-  @media (min-width: 64rem) { .hero { padding-top: var(--s9); } }
+  @media (min-width: 64rem) { .hero { padding-top: 5.5rem; } }
 
   .trace { margin: 0 calc(-1 * var(--s4)) var(--s6); }
-  @media (min-width: 64rem) { .trace { margin-left: calc(-1 * var(--s7)); margin-right: 0; } }
+  @media (min-width: 64rem) { .trace { margin-left: calc(-1 * var(--s7)); margin-right: 0; margin-bottom: calc(var(--s6) + 1.5rem); } }  /* +1.5rem undoes the hero's shift, so the name sits where it did before the trace moved up */
   .trace-read { position: relative; --trace-h: clamp(70px, 11vw, 120px); }
   .trace svg { width: 100%; height: var(--trace-h); display: block; overflow: visible; position: relative; z-index: 1; }
   .trace-path {
@@ -124,11 +124,13 @@ const pct = (x: number) => `${((x / W) * 100).toFixed(3)}%`;
   }
   .app:hover { border-color: var(--accent); color: var(--ink); text-decoration: none; }
   .app img { width: 2.75rem; height: 2.75rem; border-radius: 0.6rem; flex: none; }
-  .app-text { font-size: 1.6rem; font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+  .app-text { display: inline-flex; flex-direction: column; font-size: 1.6rem; font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+  /* subtitle letters spread edge to edge, exactly as wide as the wordmark (width: 0 + min-width keeps it from widening it) */
   .app-sub {
-    display: block; margin-top: 0.1em; margin-left: 0.15em; font-size: 0.7rem; font-weight: 500;
-    letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent);
+    display: flex; justify-content: space-between; width: 0; min-width: 100%; margin-top: 0.3em; font-size: 0.43em; font-weight: 500;
+    line-height: 1; letter-spacing: 0; text-transform: uppercase; color: var(--accent);
   }
+  .app-sub .sp { width: 0; }
   .app-go { margin-left: var(--s3); font-size: 1.25rem; color: var(--muted); transition: transform 0.15s ease, color 0.15s ease; }
   .app:hover .app-go { color: var(--accent); transform: translateX(3px); }
   @media (prefers-reduced-motion: reduce) { .app-go { transition: none; } .app:hover .app-go { transform: none; } }
@@ -141,6 +143,7 @@ const pct = (x: number) => `${((x / W) * 100).toFixed(3)}%`;
     padding: var(--s3) 0; border-bottom: 1px solid var(--line);
     margin-right: 6%;   /* same inset as the sections: the top rule runs past the rows */
   }
+  .news li:last-child { margin-right: 0; }   /* the closing rule is as long as the top one */
   .news time { color: var(--muted); font-size: 0.9rem; padding-top: 0.12rem; }
 
   @media print {

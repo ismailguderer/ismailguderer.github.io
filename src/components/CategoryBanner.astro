@@ -1,0 +1,202 @@
+---
+// Minimal line-art banner for each BIO-ASSIST category. Pure inline SVG, themed through CSS variables.
+interface Props { group: string; bg?: boolean; end?: boolean; }
+const { group, bg = false, end = false } = Astro.props;
+// Overview headers sit the drawing on a line: shift each one so its lowest point lands at y = 90 (the others already do)
+const sink: Record<string, number> = { 'Nucleic Acids': 17, PCR: 18, Gels: -2, Conversions: 9 };
+const dy = end ? (sink[group] ?? 0) : 0;
+const right = bg || end; // both variants hang on the right edge and fade out to the left
+const W = 736, H = 96;
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const rnd = (i: number) => ((i * 37 + 11) % 17) / 17; // deterministic pseudo-random in [0, 1)
+
+// Solutions: Erlenmeyer flasks and a beaker on a bench line
+const flask = (x: number, s: number, level: number) => {
+  const k = (n: number) => r1(n * s);
+  const lx = -7 - (21 * (level + 38)) / 34; // x of the slanted wall at the liquid level
+  return {
+    t: `translate(${x} 88)`,
+    body: `M${k(-7)} ${k(-64)}V${k(-38)}L${k(-28)} ${k(-4)}Q${k(-30)} 0 ${k(-24)} 0H${k(24)}Q${k(30)} 0 ${k(28)} ${k(-4)}L${k(7)} ${k(-38)}V${k(-64)}M${k(-10)} ${k(-64)}H${k(10)}`,
+    liquid: `M${k(lx)} ${k(level)}L${k(-28)} ${k(-4)}Q${k(-30)} 0 ${k(-24)} 0H${k(24)}Q${k(30)} 0 ${k(28)} ${k(-4)}L${k(-lx)} ${k(level)}Z`,
+  };
+};
+const flasks = [flask(70, 1, -20), flask(150, 0.72, -14), flask(318, 0.5, -10)];
+
+// Nucleic acids: horizontal double helix
+const helix = (() => {
+  // phase: a crossing sits 30 units in from the left edge, so the strands visibly cross and carry on to both edges
+  const ph = (x: number) => Math.sin(((x - 30) / 120) * 2 * Math.PI);
+  const pts = (sign: number) => {
+    let d = '';
+    for (let x = 0; x <= W; x += 4) d += `${x ? 'L' : 'M'}${x} ${r1(46 + sign * 26 * ph(x))} `;
+    return d;
+  };
+  const rungs: { x: number; y1: number; y2: number; o: number }[] = [];
+  for (let x = 6; x < W; x += 12) {
+    const s = ph(x);
+    rungs.push({ x, y1: r1(46 + 26 * s), y2: r1(46 - 26 * s), o: r1(0.12 + 0.55 * Math.abs(s)) });
+  }
+  return { a: pts(1), b: pts(-1), rungs };
+})();
+
+// Sequences: bases with a chromatogram under them
+const seq = 'ATGGCGTACCTGAAGTCATTGCGATCCGTA';
+const bases = [...seq].map((c, i) => ({ c, x: 22 + i * 23.4 }));
+const trace = (base: string) => {
+  const peaks = bases.map((b, i) => ({ ...b, h: 18 + 24 * rnd(i) })).filter((b) => b.c === base);
+  let d = '';
+  for (let x = 0; x <= W; x += 2) {
+    const y = peaks.reduce((acc, p) => acc + p.h * Math.exp(-((x - p.x) ** 2) / (2 * 5.5 ** 2)), 0);
+    d += `${x ? 'L' : 'M'}${x} ${r1(90 - y)} `;
+  }
+  return d;
+};
+const traces = ['A', 'C', 'G', 'T'].map((b) => ({ b, d: trace(b) }));
+
+// PCR: denature / anneal / extend cycles
+const levels = { den: 24, ann: 70, ext: 48 };
+const pcrPath = (() => {
+  // simpler, explicit zig-zag: 95 C hold, 55 C hold, 72 C hold, repeated
+  const pts: [number, number][] = [[44, levels.ann]];
+  let x = 44;
+  while (x < W) {
+    pts.push([x + 22, levels.den], [x + 50, levels.den], [x + 70, levels.ann], [x + 94, levels.ann], [x + 110, levels.ext], [x + 166, levels.ext]); // extension is the longest hold
+    x += 166;
+  }
+  return pts.map(([px, py], i) => `${i ? 'L' : 'M'}${px} ${py}`).join('');
+})();
+
+// Gels: lanes with bands
+const lanes = 15, pitch = 46.4, x0 = 22;
+const gel = Array.from({ length: lanes }, (_, i) => {
+  const cx = x0 + pitch * i + pitch / 2 - 8;
+  const ys = i === 0 ? [30, 38, 48, 58, 70, 82] : Array.from({ length: 1 + Math.floor(rnd(i + 3) * 3) }, (_, j) => r1(28 + rnd(i * 5 + j) * 52));
+  return { cx, bands: ys.map((y, j) => ({ y, o: i === 0 ? 0.35 + (5 - j) * 0.1 : r1(0.45 + rnd(i + j) * 0.5), w: i === 0 ? 26 : 30 })) };
+});
+
+// Cells: petri dish, cells and one dividing cell
+const dots = [[50, 40, 2.4], [70, 54, 2], [58, 62, 2.6], [78, 38, 1.8], [44, 56, 1.8]];
+const cells = [[170, 56, 15], [236, 30, 11], [286, 62, 13], [352, 40, 17], [440, 64, 10], [490, 34, 14], [566, 58, 12], [640, 38, 9]];
+
+// Conversions: a ruler and unit pairs
+const ticks = Array.from({ length: Math.floor(W / 8) }, (_, i) => ({ x: i * 8 + 2, h: i % 10 === 0 ? 20 : i % 5 === 0 ? 13 : 7 }));
+const pairs = [['mL', 'µL', 24], ['g', 'mol', 168], ['×', '%', 300], ['°C', 'K', 420]] as const;
+---
+<svg class:list={['banner', { bg, end }]} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio={right ? 'xMaxYMid slice' : 'xMinYMid slice'} aria-hidden="true" focusable="false">
+<g transform={`translate(0 ${dy})`}>
+  {group === 'Solutions' && (
+    <g>
+      <path class="base" d={`M0 88.5H${W}`} />
+      <g transform={`translate(${right ? 365 : 0} 0)`}>
+      {flasks.map((f) => (
+        <g transform={f.t}>
+          <path class="liq" d={f.liquid} />
+          <path class="ln" d={f.body} />
+        </g>
+      ))}
+      <circle class="dot" cx="66" cy="62" r="2.2" /><circle class="dot" cx="76" cy="52" r="1.6" /><circle class="dot" cx="58" cy="46" r="1.2" />
+      <g transform="translate(235 88)">
+        <path class="liq" d="M-22 -26H22V-4Q22 0 18 0H-18Q-22 0 -22 -4Z" />
+        <path class="ln" d="M-25 -52H-22V-4Q-22 0 -18 0H18Q22 0 22 -4V-52H25M8 -20H22M13 -32H22M8 -44H22" />
+      </g>
+      </g>
+    </g>
+  )}
+  {group === 'Nucleic Acids' && (
+    <g>
+      {helix.rungs.map((r) => <line class="rung" x1={r.x} y1={r.y1} x2={r.x} y2={r.y2} opacity={r.o} />)}
+      <path class="ln" d={helix.b} />
+      <path class="ln ac" d={helix.a} />
+    </g>
+  )}
+  {group === 'Sequences' && (
+    <g>
+      {traces.map((t) => <path class={`ln tr tr-${t.b}`} d={t.d} />)}
+      {bases.map((b) => <text class={`base-${b.c}`} x={b.x} y="28" text-anchor="middle">{b.c}</text>)}
+    </g>
+  )}
+  {group === 'PCR' && (
+    <g>
+      {Object.values(levels).map((y) => <path class="guide" d={right ? `M0 ${y}H${W - 30}` : `M30 ${y}H${W}`} />)}
+      <text class="axis" x={right ? W : 0} y={levels.den + 3.5} text-anchor={right ? 'end' : 'start'}>95°</text>
+      <text class="axis" x={right ? W : 0} y={levels.ext + 3.5} text-anchor={right ? 'end' : 'start'}>72°</text>
+      <text class="axis" x={right ? W : 0} y={levels.ann + 3.5} text-anchor={right ? 'end' : 'start'}>55°</text>
+      <path class="ln ac" d={pcrPath} />
+    </g>
+  )}
+  {group === 'Gels' && (
+    <g>
+      <rect class="ln soft" x="6" y="4" width={W - 12} height="88" rx="8" />
+      {gel.map((l) => (
+        <g>
+          <rect class="ln soft" x={l.cx - 15} y="10" width="30" height="6" rx="1.5" />
+          {l.bands.map((b) => <rect class="band" x={l.cx - b.w / 2} y={b.y} width={b.w} height="3.2" rx="1.6" opacity={b.o} />)}
+        </g>
+      ))}
+    </g>
+  )}
+  {group === 'Cells' && (
+    <g transform={`translate(${right ? 80 : 0} 0)`}>
+      <circle class="ln" cx="60" cy="48" r="40" />
+      <circle class="ln soft" cx="60" cy="48" r="34" />
+      {dots.map(([x, y, r]) => <circle class="dot" cx={x} cy={y} r={r} />)}
+      {cells.map(([x, y, r]) => (
+        <g>
+          <circle class="ln" cx={x} cy={y} r={r} />
+          <circle class="dot" cx={x + r * 0.12} cy={y - r * 0.1} r={r * 0.36} opacity="0.75" />
+        </g>
+      ))}
+      <circle class="ln" cx="396" cy="46" r="12" /><circle class="ln" cx="414" cy="46" r="12" />
+      <circle class="dot" cx="396" cy="46" r="4" opacity="0.75" /><circle class="dot" cx="414" cy="46" r="4" opacity="0.75" />
+    </g>
+  )}
+  {group === 'Conversions' && (
+    <g>
+      <path class="base" d={`M0 60.5H${W}`} />
+      {ticks.map((t) => <line class="tick" x1={t.x} y1="60" x2={t.x} y2={60 + t.h} />)}
+      {pairs.map(([a, b, x]) => (
+        <text class="unit" x={x + (right ? 240 : 0)} y="40">{a}<tspan class="swap" dx="8" dy="-1">⇄</tspan><tspan dx="8" dy="1">{b}</tspan></text>
+      ))}
+    </g>
+  )}
+</g>
+</svg>
+
+<style>
+  .banner {
+    display: block; width: 100%; height: 96px; margin-bottom: var(--s4); overflow: hidden;
+    /* starts at 66% strength on the left and fades to nothing on the right */
+    --fade: linear-gradient(90deg, rgb(0 0 0 / 0.66), transparent 100%);
+    mask-image: var(--fade); -webkit-mask-image: var(--fade);
+  }
+  /* sidebar variant: sits behind a category row, colourless, only visible on hover or keyboard focus */
+  .banner.bg {
+    --accent: var(--muted); --fade: linear-gradient(270deg, #000, transparent 100%);
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; z-index: 0; pointer-events: none;
+    opacity: 0; transition: opacity 0.2s ease;
+  }
+  /* overview headers: strongest at the right edge, fading out to the left */
+  .banner.end { --fade: linear-gradient(270deg, rgb(0 0 0 / 0.66), transparent 100%); }
+  .ln { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ln.ac { stroke: var(--accent); }
+  .ln.soft { stroke: var(--faint); }
+  .base { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  .guide { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 5; }
+  .liq { fill: var(--accent); fill-opacity: 0.22; stroke: none; }
+  .dot { fill: var(--accent); stroke: none; }
+  .rung { stroke: var(--faint); stroke-width: 1.5; stroke-linecap: round; }
+  .band { fill: var(--accent); }
+  .tick { stroke: var(--faint); stroke-width: 1.2; }
+  .tr { stroke-width: 1.4; }
+  .tr-A { stroke: var(--accent); }
+  .tr-C { stroke: var(--muted); }
+  .tr-G { stroke: var(--accent); opacity: 0.45; }
+  .tr-T { stroke: var(--muted); opacity: 0.45; }
+  text { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+  .base-A { fill: var(--accent); } .base-C { fill: var(--muted); }
+  .base-G { fill: var(--accent); fill-opacity: 0.55; } .base-T { fill: var(--muted); fill-opacity: 0.6; }
+  text[class^='base-'] { font-size: 18px; font-weight: 500; }
+  .axis { font-size: 10px; fill: var(--muted); }
+  .unit { font-size: 15px; fill: var(--ink); }
+  .swap { fill: var(--accent); }
+</style>
