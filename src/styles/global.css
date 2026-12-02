@@ -98,10 +98,10 @@ main { padding: 0 var(--s4) var(--s8); }
     max-width: 78rem; margin: 0 auto;   /* centered on wide screens */
     position: relative; isolation: isolate;
   }
-  /* carry the side menu's colour out to the screen's left edge on wide screens */
+  /* side menu colour from the screen's left edge, reaching into the overscroll area */
   .shell::before {
-    content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vw; width: calc(100vw + var(--rail));
-    background: var(--rail-bg);
+    content: ''; position: fixed; z-index: -1; top: -100vh; bottom: -100vh; left: 0; width: calc(max(0px, (100% - 78rem) / 2) + var(--rail));
+    background: var(--rail-bg); border-right: 1px solid var(--line);
   }
   main { padding: 0 var(--s7) var(--s9) var(--s7); }
 }

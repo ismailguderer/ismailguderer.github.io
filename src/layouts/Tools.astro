@@ -207,11 +207,11 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
       display: grid; grid-template-columns: 14rem minmax(0, 46rem); column-gap: var(--s7); align-items: start;
       grid-template-areas: 'brand main' 'side main' 'foot foot'; grid-template-rows: auto 1fr auto; padding-top: var(--s5);
     }
-    /* the menu column is a darker panel, carried out to the screen's left edge (page is centred) */
+    /* darker menu panel from the screen's left edge, reaching into the overscroll area (page is centred) */
     .tools-page:has(.side) { position: relative; isolation: isolate; }
     .tools-page:has(.side)::before {
-      content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vw;
-      width: calc(100vw + var(--s4) + 14rem + var(--s7) / 2);
+      content: ''; position: fixed; z-index: -1; top: -100vh; bottom: -100vh; left: 0;
+      width: calc(max(0px, (100% - 66rem) / 2) + var(--s4) + 14rem + var(--s7) / 2);
       background: var(--rail-bg); border-right: 1px solid var(--line);
     }
     .tools-page:has(.side) .tools-body { display: contents; }

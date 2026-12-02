@@ -122,8 +122,7 @@ const { person } = cv;
       position: sticky; inset: auto; top: 0; height: 100vh; height: 100dvh;
       transform: none; opacity: 1; visibility: visible; transition: none;
       padding: var(--s6) var(--s5);
-      background: var(--rail-bg);
-      border-right: 1px solid var(--line);
+      background: none; /* the panel and its border are .shell::before */
     }
     .rail-inner { display: flex; flex-direction: column; height: 100%; }
     .rail > .rail-inner > .mark, .rail-role { display: block; }
