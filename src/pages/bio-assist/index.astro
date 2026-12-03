@@ -136,8 +136,8 @@ const sub = [...'Wet Lab Toolkit'];
   const savedKeys = () => {
     try { return Object.keys(localStorage).filter((k) => k.startsWith('ba:') || k === 'ba-recent'); } catch { return []; }
   };
-  // the button shows only while something is saved
-  const showWipe = () => { wipe.hidden = savedKeys().length === 0; };
+  // the button shows only while tool entries are saved
+  const showWipe = () => { wipe.hidden = !savedKeys().some((k) => k.startsWith('ba:')); };
   showWipe();
   window.addEventListener('pageshow', showWipe);
   window.addEventListener('storage', showWipe);
