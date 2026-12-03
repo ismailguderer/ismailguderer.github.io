@@ -71,9 +71,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       };
       window.syncThemeColor();
     </script>
-    <!-- GoatCounter analytics, skipped when Do Not Track is on -->
+    <!-- GoatCounter analytics, skipped when Do Not Track or Global Privacy Control is on -->
     <script is:inline>
-      window.goatcounter = { no_onload: 'doNotTrack' in navigator && navigator.doNotTrack === '1' };
+      window.goatcounter = { no_onload: navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true };
     </script>
     <script is:inline data-goatcounter="https://ismailguderer.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   </head>
