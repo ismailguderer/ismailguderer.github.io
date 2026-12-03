@@ -1,6 +1,7 @@
 ---
 import Doc from '../layouts/Doc.astro';
 import { cv } from '../lib/cv';
+import { address } from '../data/impressum';
 const home = import.meta.env.BASE_URL;
 const items = [
   { id: 'code', label: 'Code' },
@@ -58,5 +59,7 @@ const items = [
   </section>
 
   <span slot="foot">Last updated December 2026.</span>
-  <a slot="foot" href={`${home}privacy/`}>Privacy</a>
+  <span slot="foot">
+    {address.length > 0 && <Fragment><a href={`${home}impressum/`}>Impressum</a> · </Fragment>}<a href={`${home}privacy/`}>Privacy</a>
+  </span>
 </Doc>

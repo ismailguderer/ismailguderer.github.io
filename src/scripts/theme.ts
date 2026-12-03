@@ -5,7 +5,12 @@ export function bindThemeToggle() {
   const order = ['auto', 'light', 'dark'] as const;
   const current = () => (root.dataset.theme as 'light' | 'dark' | undefined) ?? 'auto';
   const names = { auto: 'Auto', light: 'Light', dark: 'Dark' } as const;
-  const render = () => { labels.forEach((l) => { l.textContent = `Theme: ${names[current()]}`; }); };
+  const render = () => {
+    labels.forEach((l) => {
+      const prefix = Object.assign(document.createElement('span'), { className: 'theme-prefix', textContent: 'Theme: ' });
+      l.replaceChildren(prefix, names[current()]);
+    });
+  };
   render();
   document.querySelectorAll('[data-theme-toggle]').forEach((btn) => btn.addEventListener('click', () => {
     const next = order[(order.indexOf(current()) + 1) % order.length];

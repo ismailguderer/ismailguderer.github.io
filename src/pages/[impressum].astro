@@ -1,0 +1,28 @@
+---
+import Doc from '../layouts/Doc.astro';
+import { cv } from '../lib/cv';
+import { address } from '../data/impressum';
+
+// builds /impressum/ once there is an address
+export function getStaticPaths() {
+  return address.length ? [{ params: { impressum: 'impressum' } }] : [];
+}
+
+const home = import.meta.env.BASE_URL;
+---
+<Doc title={`Impressum | ${cv.person.name}`} description={`Provider of the website of ${cv.person.name}.`} heading="Impressum" items={[]} numbered={false}>
+  <Fragment slot="lead">Legal notice under § 18(1) of the German Interstate Media Treaty (MStV).</Fragment>
+
+  <section class="section prose" id="provider">
+    <h2>Provider</h2>
+    <p>
+      {cv.person.name}<br />
+      {address.map((line) => <Fragment>{line}<br /></Fragment>)}
+    </p>
+    <p>Email: <a href="mailto:ismailguderer@gmail.com">ismailguderer@gmail.com</a></p>
+  </section>
+
+  <span slot="foot">
+    <a href={`${home}privacy/`}>Privacy</a> · <a href={`${home}license/`} rel="license">License</a>
+  </span>
+</Doc>

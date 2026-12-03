@@ -1,6 +1,7 @@
 ---
 import Base from './Base.astro';
 import { cv } from '../lib/cv';
+import { address } from '../data/impressum';
 import { TOOLS, GROUPS } from '@bio-assist/tools.js';
 import CategoryBanner from '../components/CategoryBanner.astro';
 import ThemeIcon from '../components/ThemeIcon.astro';
@@ -69,6 +70,7 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
     <footer class="tools-foot muted small">
       <p>
         <a href="https://github.com/ismailguderer/bio-assist" target="_blank" rel="noopener">Source on GitHub</a> ·
+        {address.length > 0 && <Fragment><a href={`${home}impressum/`}>Impressum</a> · </Fragment>}
         <a href={`${home}privacy/`}>Privacy</a> ·
         <a href={`${home}license/`} rel="license">License</a>
       </p>
@@ -171,6 +173,13 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
   .theme:hover { color: var(--accent); }
   .tools-top[data-tool-page] { justify-content: flex-end; }
   .top-actions { display: inline-flex; align-items: center; gap: var(--s3); }
+  .crumb, .theme, .top-actions :global(button) { white-space: nowrap; }
+  /* narrow screens with Install App showing: shorter theme label, smaller gaps */
+  @media (max-width: 30rem) {
+    .top-actions:has(:global([data-install-button]:not([hidden]))) { gap: var(--s2); }
+    .top-actions:has(:global([data-install-button]:not([hidden]))) :global(.theme-prefix) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media (max-width: 22rem) { .crumb, .theme, .top-actions :global(button) { font-size: 0.85rem; } }
   .side-foot { display: none; }
   .sep { color: var(--muted); }
   .side-theme {

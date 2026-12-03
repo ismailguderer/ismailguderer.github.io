@@ -7,6 +7,7 @@ import Publications from '../components/Publications.astro';
 import Org from '../components/Org.astro';
 import When from '../components/When.astro';
 import { cv, range, toYear, has } from '../lib/cv';
+import { address } from '../data/impressum';
 import { sharePhoto } from '../lib/photo';
 
 const { site, person, interests, skills, experience, education, grants, awards, outreach, courses, other } = cv;
@@ -206,7 +207,7 @@ const byDate = <T extends { date?: string; year?: string; start?: string }>(arr:
 
       <footer class="foot muted small">
         <p>Updated {new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}. Built with Astro.</p>
-        <p><a href={`${import.meta.env.BASE_URL}privacy/`}>Privacy</a> · <a href={`${import.meta.env.BASE_URL}license/`} rel="license">License</a></p>
+        <p>{address.length > 0 && <Fragment><a href={`${import.meta.env.BASE_URL}impressum/`}>Impressum</a> · </Fragment>}<a href={`${import.meta.env.BASE_URL}privacy/`}>Privacy</a> · <a href={`${import.meta.env.BASE_URL}license/`} rel="license">License</a></p>
       </footer>
     </main>
   </div>

@@ -56,6 +56,7 @@ digits.forEach((d, i) => d.map.forEach((line, r) => [...line].forEach((ch, c) =>
 
 <script>
   import { TOOLS } from '@bio-assist/tools.js';
+  import { address } from '../data/impressum';
   const path = location.pathname;
   document.querySelector('[data-query]')!.textContent = path;
 
@@ -75,6 +76,7 @@ digits.forEach((d, i) => d.map.forEach((line, r) => [...line].forEach((ch, c) =>
     { name: 'BIO-ASSIST', href: '/bio-assist/', keys: ['bio-assist'] },
     { name: 'Privacy', href: '/privacy/', keys: ['privacy'] },
     { name: 'License', href: '/license/', keys: ['license', 'licence'] },
+    ...(address.length ? [{ name: 'Impressum', href: '/impressum/', keys: ['impressum'] }] : []),
   ];
   const last = norm(path.split('/').filter(Boolean).pop() ?? '');
   let best: { name: string; href: string; score: number } | null = null;
