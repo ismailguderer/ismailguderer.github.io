@@ -8,6 +8,8 @@ const { person } = cv;
 interface Props { items?: { id: string; label: string }[]; back?: string; }
 const { items = sections, back } = Astro.props;
 const top = back ?? '#top';
+// listed under the name on subpages
+const projects = [{ path: 'bio-assist/', name: 'BIO-ASSIST' }];
 ---
 <!-- mobile top bar -->
 <header class="topbar">
@@ -31,6 +33,9 @@ const top = back ?? '#top';
     </a>}
     <a class="mark" href={top}>{back && '← '}{person.name}</a>
     <p class="rail-role muted small">{!back && person.role}</p>
+    {back && <ul class="projects small">
+      {projects.map((p) => <li><a class="muted" href={`${back}${p.path}`}>← {p.name}</a></li>)}
+    </ul>}
 
     <nav aria-label="Sections">
       <ul class="nav-list">
@@ -98,6 +103,9 @@ const top = back ?? '#top';
   }
   .rail.open { transform: none; opacity: 1; visibility: visible; transition: opacity 0.18s ease, transform 0.18s ease; }
   .rail > .rail-inner > .mark, .rail-role { display: none; }
+  .projects { display: grid; gap: var(--s1); justify-items: start; padding-left: var(--s5); margin-bottom: var(--s4); list-style: none; }
+  .projects a { text-decoration: none; }
+  .projects a:hover { color: var(--accent); }
 
   .nav-list { display: grid; gap: 0; }
   .nav-list a {
@@ -132,6 +140,9 @@ const top = back ?? '#top';
     .rail > .rail-inner > .mark, .rail-role { display: block; }
     .portrait { display: block; }
     .rail-role { margin-top: var(--s1); margin-bottom: var(--s5); }
+    /* subpages: the second back link sits right under the first */
+    .rail-role:empty { margin: 0; }
+    .projects { margin: var(--s2) 0 var(--s5); }
     .nav-list a { font-size: 0.95rem; padding: 0.28rem 0; }
     /* theme and PDF sit apart from the section list, pinned to the bottom with a gap above */
     .rail-foot { margin-top: auto; padding-top: var(--s6); }
