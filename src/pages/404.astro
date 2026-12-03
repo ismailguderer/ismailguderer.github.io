@@ -74,6 +74,7 @@ digits.forEach((d, i) => d.map.forEach((line, r) => [...line].forEach((ch, c) =>
     ...TOOLS.map((t: { id: string; name: string }) => ({ name: t.name, href: `/bio-assist/${t.id}/`, keys: [t.id, t.name] })),
     { name: 'BIO-ASSIST', href: '/bio-assist/', keys: ['bio-assist'] },
     { name: 'Privacy', href: '/privacy/', keys: ['privacy'] },
+    { name: 'License', href: '/license/', keys: ['license', 'licence'] },
   ];
   const last = norm(path.split('/').filter(Boolean).pop() ?? '');
   let best: { name: string; href: string; score: number } | null = null;

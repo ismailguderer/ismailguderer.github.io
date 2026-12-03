@@ -68,3 +68,7 @@ For a project repo (`github.com/<username>/cv`), also add `base: '/cv'` in `astr
 
 - Colors: edit the tokens at the top of `src/styles/global.css` (`--accent` and others).
 - PDF CV: put `cv.pdf` in `public/` and set `cvPdf: /cv.pdf` in `cv.yaml`. Without it, the sidebar offers "Print or save as PDF", which uses the print stylesheet.
+
+## License
+
+Code: GPL-3.0-or-later. Content: CC BY 4.0. The portrait and some data are excluded; see [NOTICE.md](NOTICE.md).

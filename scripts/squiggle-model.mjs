@@ -102,6 +102,7 @@ const out = {
   word, dna, left: best.left, right: best.right,
   minStep: +bestS.min.toFixed(3),
   source: 'nanoporetech/kmer_models dna_r10.4.1_e8.2_400bps/9mer_levels_v1.txt',
+  license: 'MPL-2.0, (c) 2016 Oxford Nanopore Technologies Ltd.',
   events,
 };
 const target = join(here, '..', 'src', 'data', 'squiggle.json');

@@ -1,0 +1,35 @@
+---
+// text page with the CV's side menu
+import Base from './Base.astro';
+import Nav from '../components/Nav.astro';
+interface Props { title: string; description: string; heading: string; items: { id: string; label: string }[]; }
+const { title, description, heading, items } = Astro.props;
+const home = import.meta.env.BASE_URL;
+---
+<Base title={title} description={description} darkTopBar>
+  <div class="shell">
+    <Nav items={items} back={home} />
+    <main id="main" class="doc">
+      <header class="head">
+        <h1>{heading}</h1>
+        <p class="lead text"><slot name="lead" /></p>
+      </header>
+
+      <slot />
+
+      <footer class="foot muted small">
+        <slot name="foot" />
+      </footer>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .head { max-width: var(--measure); padding-top: var(--s8); }
+  h1 { font-size: clamp(2.6rem, 8vw, 4rem); font-weight: 300; letter-spacing: -0.035em; line-height: 1; }
+  .lead { margin-top: var(--s5); font-size: 1.15rem; color: var(--muted); }
+  .doc :global(section a) { text-decoration: underline; text-decoration-color: var(--faint); }
+  .doc :global(section a:hover) { text-decoration-color: currentColor; }
+  .foot { max-width: var(--measure); margin-top: var(--s8); padding-top: var(--s4); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s5); }
+  .foot :global(a:last-child) { margin-left: auto; }
+</style>

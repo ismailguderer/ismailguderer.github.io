@@ -1,0 +1,62 @@
+---
+import Doc from '../layouts/Doc.astro';
+import { cv } from '../lib/cv';
+const home = import.meta.env.BASE_URL;
+const items = [
+  { id: 'code', label: 'Code' },
+  { id: 'content', label: 'Content' },
+  { id: 'exceptions', label: 'Exceptions' },
+  { id: 'third-party', label: 'Third-Party' },
+  { id: 'results', label: 'BIO-ASSIST Results' },
+];
+---
+<Doc title={`License | ${cv.person.name}`} description={`Licenses of the website of ${cv.person.name} and of BIO-ASSIST.`} heading="License" items={items}>
+  <Fragment slot="lead">Copyright © 2026 {cv.person.name}. Here is what you may reuse, and on what terms.</Fragment>
+
+  <section class="section prose" id="code">
+    <h2>Code</h2>
+    <p>
+      The code of <a href="https://github.com/ismailguderer/ismailguderer.github.io" target="_blank" rel="noopener">this website</a> and of
+      <a href="https://github.com/ismailguderer/bio-assist" target="_blank" rel="noopener">BIO-ASSIST</a> is licensed under the
+      <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GNU General Public License</a>, version 3 or later. It comes without any warranty.
+    </p>
+  </section>
+
+  <section class="section prose" id="content">
+    <h2>Content</h2>
+    <p>
+      The text, CV data and image files of this website are licensed under
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
+    </p>
+  </section>
+
+  <section class="section prose" id="exceptions">
+    <h2>Exceptions</h2>
+    <p>The portrait photograph is not licensed: all rights reserved. It may not be copied, modified or reused without prior written permission.</p>
+    <p>
+      The current levels behind the trace at the top of the CV come from
+      <a href="https://github.com/nanoporetech/kmer_models" target="_blank" rel="noopener">nanoporetech/kmer_models</a>, © 2016 Oxford Nanopore Technologies Ltd.,
+      under the <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener">Mozilla Public License 2.0</a>.
+    </p>
+    <p>Brand names and logos belong to their respective owners.</p>
+  </section>
+
+  <section class="section prose" id="third-party">
+    <h2>Third-Party Components</h2>
+    <p>
+      Inter typeface (SIL Open Font License 1.1); Google Scholar, ORCID, ResearchGate and GitHub icons (Simple Icons, CC0 1.0);
+      LinkedIn icon (Tabler Icons, MIT); React and Astro (MIT). See the <a href={`${home}third-party-notices.txt`}>full notices</a>.
+    </p>
+  </section>
+
+  <section class="section prose" id="results">
+    <h2>BIO-ASSIST Results</h2>
+    <p>
+      Results are estimates for planning. Verify them against your protocol, product sheets and safety data sheets, and
+      follow your institution's safety rules.
+    </p>
+  </section>
+
+  <span slot="foot">Last updated December 2026.</span>
+  <a slot="foot" href={`${home}privacy/`}>Privacy</a>
+</Doc>

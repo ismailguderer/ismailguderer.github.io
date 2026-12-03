@@ -4,10 +4,14 @@ import { cv, sections, initials } from '../lib/cv';
 import { photo } from '../lib/photo';
 import ThemeIcon from './ThemeIcon.astro';
 const { person } = cv;
+// `back` marks a subpage: no portrait or print button, and the name links to it
+interface Props { items?: { id: string; label: string }[]; back?: string; }
+const { items = sections, back } = Astro.props;
+const top = back ?? '#top';
 ---
 <!-- mobile top bar -->
 <header class="topbar">
-  <a class="mark" href="#top">
+  <a class="mark" href={top}>
     <span class="avatar" aria-hidden="true">
       {photo
         ? <Picture src={photo} formats={['avif', 'webp']} widths={[64, 96]} sizes="2rem" alt="" loading="lazy" />
@@ -20,17 +24,17 @@ const { person } = cv;
 
 <aside class="rail" id="rail">
   <div class="rail-inner">
-    <a class="portrait" href="#top" tabindex="-1">
+    {!back && <a class="portrait" href="#top" tabindex="-1">
       {photo
         ? <Picture src={photo} formats={['avif', 'webp']} widths={[240, 400, 600]} sizes="12rem" alt={`Portrait of ${person.name}`} loading="eager" />
         : <span class="initials">{initials}</span>}
-    </a>
-    <a class="mark" href="#top">{person.name}</a>
-    <p class="rail-role muted small">{person.role}</p>
+    </a>}
+    <a class="mark" href={top}>{back && '← '}{person.name}</a>
+    <p class="rail-role muted small">{!back && person.role}</p>
 
     <nav aria-label="Sections">
       <ul class="nav-list">
-        {sections.map((s) => (
+        {items.map((s) => (
           <li><a href={`#${s.id}`} data-nav={s.id}>{s.label}</a></li>
         ))}
       </ul>
@@ -41,7 +45,7 @@ const { person } = cv;
         <ThemeIcon id="tf-cv" />
         <span data-theme-label>Theme: Auto</span>
       </button>
-      {person.cvPdf
+      {back ? null : person.cvPdf
         ? <a class="tool" href={person.cvPdf} target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>Download CV (PDF)</a>
         : <button class="tool" type="button" data-print><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>Print or Save as PDF</button>}
     </div>
@@ -158,13 +162,26 @@ const { person } = cv;
   const links = new Map<string, HTMLAnchorElement>();
   document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) => links.set(a.dataset.nav!, a));
   const visible = new Set<string>();
+  // current = first section in the reading band; at the end of the page, the clicked one if on screen, else the last
+  let picked = '';
+  const mark = () => {
+    const ids = [...links.keys()];
+    const end = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const onScreen = (document.getElementById(picked)?.getBoundingClientRect().top ?? -1) >= 0;
+    const current = end ? (onScreen ? picked : ids.at(-1)) : ids.find((id) => visible.has(id));
+    links.forEach((a, id) => a.setAttribute('aria-current', String(id === current)));
+  };
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((e) => (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id)));
-      const first = [...links.keys()].find((id) => visible.has(id));
-      links.forEach((a, id) => a.setAttribute('aria-current', String(id === first)));
+      mark();
     },
     { rootMargin: '-20% 0px -60% 0px' },
   );
-  links.forEach((_, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  links.forEach((a, id) => {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
+    a.addEventListener('click', () => { picked = id; requestAnimationFrame(mark); });
+  });
+  addEventListener('scroll', mark, { passive: true });
 </script>
