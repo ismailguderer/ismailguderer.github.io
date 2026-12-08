@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# AI training crawlers: no images
+# AI training crawlers: no images, no gallery pages
 User-agent: GPTBot
 User-agent: ChatGPT-User
 User-agent: OAI-SearchBot
