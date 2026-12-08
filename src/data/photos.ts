@@ -8,7 +8,9 @@ export const albums: { id: string; title: string; years?: string; cover?: string
     cover: '808018d2',
     instagram: 'https://www.instagram.com/thueringerblicke/',
     photos: [
+      { file: 'e5a3c917', alt: 'A frost-covered wooded hill above houses on a grey winter day', title: 'Frost on the Hill', location: 'Jena', date: '2026-12' },
       { file: 'c8a3f36c', alt: 'Covered wooden bridge lit by lamps at dusk', title: 'Covered Bridge on the Saale', location: 'Kunitz', date: '2026-09' },
+      { file: 'b3e84f2a', alt: 'A thin red crescent of the partially eclipsed sun in a dark sky', title: 'Partial Solar Eclipse', location: 'Jena', date: '2026-08' },
       { file: '808018d2', alt: 'Valley seen through a pointed stone window', title: 'Preilipper Kuppe', location: 'Rudolstadt', date: '2026-08' },
       { file: '8bfbfff3', alt: 'Forest path leading to a small wooden bridge', title: 'Forest near Rudolstadt', location: 'Unterpreilipp', date: '2026-08' },
       { file: 'e61a361e', alt: 'Tree silhouette against an orange sunset', title: 'Sunset at the Napoleonstein', location: 'Jena', date: '2026-08' },
@@ -58,6 +60,7 @@ export const albums: { id: string; title: string; years?: string; cover?: string
     title: 'Travels',
     cover: 'd9f10a47',
     photos: [
+      { file: '2d7a90c6', alt: 'A city street at sunset with tram wires and a church tower in the distance', title: 'Evening Street', location: 'Dresden', date: '2026-09' },
       { file: 'a0687f3e', alt: 'Fog-covered street lit by street lamps at night', title: 'Foggy Night', location: 'Wittenberg', date: '2026-01' },
       { file: '35e8c2b1', alt: 'Autumn forest pond with fallen leaves', title: 'Autumn Pond', location: 'Berlin', date: '2025-10' },
       { file: 'b72e4081', alt: 'Empty beach under a bright sun and a long blue sea', title: 'Yayla Beach', location: 'Keşan', date: '2025-09' },
@@ -66,5 +69,14 @@ export const albums: { id: string; title: string; years?: string; cover?: string
       { file: '6c2d5b84', alt: 'Calm river with autumn trees and the corner of a boat deck', title: 'Saale River', location: 'Jena', date: '2023-10' },
     ],
   },
-  { id: 'cinematic', title: 'Cinematic', photos: [] },
+  {
+    id: 'cinematic',
+    title: 'Cinematic',
+    photos: [
+      { file: 'f06a1c48', alt: 'Fir branches with warm lights and red baubles', title: 'Christmas Market Tree', location: 'Jena', date: '2026-12' },
+      { file: '3a90d5e7', alt: 'A street lamp glowing behind the branches of a tree', title: 'Street Lamp Behind the Tree', location: 'Jena', date: '2026-10' },
+      { file: 'c14f68b3', alt: 'A pine tree in front of wooded hills under a pale sky', title: 'View from the FLI', location: 'Jena', date: '2026-10' },
+      { file: '7e2c94a1', alt: 'Church dome and a bridge seen through trees in the evening light', title: 'Evening Glow', location: 'Dresden', date: '2026-09' },
+    ],
+  },
 ];
