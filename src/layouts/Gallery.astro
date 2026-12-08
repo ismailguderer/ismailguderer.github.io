@@ -42,13 +42,19 @@ const home = import.meta.env.BASE_URL;
   .back:hover, footer a:hover { color: inherit; opacity: 1; }
   h1 { grid-column: 2; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.55em; margin-right: -0.55em; text-transform: uppercase; }
   @media (max-width: 40rem) {
-    header { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    header { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--s1); padding-block: var(--s3); }
     .back { justify-self: center; }
     h1 { grid-column: 1; }
   }
+  /* on phones the album button sits halfway between the title and the photo */
+  @media (max-width: 40rem) and (orientation: portrait) {
+    header { padding-bottom: 2px; }
+    h1 { margin-top: clamp(0px, calc((100svh - 20rem - min(104vw, 44rem)) / 10), var(--s2)); }
+    :global(.series) { margin-top: calc(var(--s3) - 2px + max(0px, (100svh - 20rem - min(104vw, 44rem)) / 3)); }
+  }
   footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1) var(--s5); padding: var(--s4) var(--s5); font-size: 0.75rem; }
   footer p { opacity: 0.5; }
-  @media (max-width: 40rem) { footer { justify-content: center; text-align: center; } }
+  @media (max-width: 40rem) { footer { justify-content: center; text-align: center; padding-block: var(--s3); } }
 
   @media (orientation: landscape) and (max-height: 32rem) {
     header { position: absolute; inset: 0 0 auto; z-index: 2; grid-template-columns: 1fr auto; padding: var(--s3) var(--s4); text-shadow: 0 0 0.5rem #000; pointer-events: none; }
