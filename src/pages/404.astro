@@ -16,7 +16,7 @@ digits.forEach((d, i) => d.map.forEach((line, r) => [...line].forEach((ch, c) =>
   if (ch === 'X') wells.set(`${r + top},${at[i] + c}`, { colour: d.colour, order: order++ });
 })));
 ---
-<Base title={`Page not found | ${cv.person.name}`} description={cv.site.description}>
+<Base title={`Page not found | ${cv.person.name}`} description={cv.site.description} noindex>
   <main id="main" class="nf">
     <h1 class="sr">404: page not found</h1>
 

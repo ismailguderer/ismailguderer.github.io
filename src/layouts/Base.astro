@@ -2,8 +2,8 @@
 import '../styles/global.css';
 import { sharePhoto } from '../lib/photo';
 interface App { name: string; manifest: string; icon: string; shareImage: string; }
-interface Props { title: string; description: string; jsonLd?: object; app?: App; darkTopBar?: boolean; theme?: 'dark'; themeColor?: string; noShare?: boolean; }
-const { title, description, jsonLd, app, darkTopBar = false, theme, themeColor, noShare = false } = Astro.props;
+interface Props { title: string; description: string; jsonLd?: object; app?: App; darkTopBar?: boolean; theme?: 'dark'; themeColor?: string; noShare?: boolean; noindex?: boolean; }
+const { title, description, jsonLd, app, darkTopBar = false, theme, themeColor, noShare = false, noindex = false } = Astro.props;
 const share = noShare ? null : app
   ? { src: app.shareImage, type: 'image/png', size: 512 }
   : sharePhoto && { src: sharePhoto.src, type: 'image/jpeg', size: 800 };
@@ -16,7 +16,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="license" href="/license/" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -30,7 +30,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     {share && (
       <>
         <meta property="og:image" content={new URL(share.src, Astro.site)} />

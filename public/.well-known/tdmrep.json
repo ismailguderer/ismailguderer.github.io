@@ -1,4 +1,5 @@
 [
   { "location": "/_astro/*.webp", "tdm-reservation": 1 },
+  { "location": "/_astro/*.jpg", "tdm-reservation": 1 },
   { "location": "/photography/*", "tdm-reservation": 1 }
 ]

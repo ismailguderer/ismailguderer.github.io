@@ -90,7 +90,7 @@ const projects = [{ path: 'bio-assist/', name: 'BIO-ASSIST' }];
   }
   .menu-btn {
     font: inherit; font-size: 0.9rem; color: var(--ink); cursor: pointer;
-    background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.9rem;
+    background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.9rem; min-height: 44px;
   }
 
   .rail {
@@ -127,6 +127,7 @@ const projects = [{ path: 'bio-assist/', name: 'BIO-ASSIST' }];
     display: inline-flex; align-items: center; gap: var(--s2);
   }
   .tool:hover { color: var(--accent); }
+  @media (pointer: coarse) { .tool { min-height: 44px; } }
 
   @media (min-width: 64rem) {
     .topbar { display: none; }

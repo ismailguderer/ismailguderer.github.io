@@ -210,7 +210,7 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
     border-left: 2px solid transparent; border-radius: 0 var(--r) var(--r) 0; font-size: 0.9rem; color: var(--ink);
   }
   .side a:hover { text-decoration: none; background: var(--accent-soft); color: var(--accent); }
-  .side a[aria-current='page'] { border-left-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .side a[aria-current='page'] { border-left-color: var(--accent); background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 70%, var(--ink)); font-weight: 600; }
   @media (min-width: 64rem) {
     /* brand over the menu column; the content starts at the very top beside both */
     .tools-page:has(.side) {
@@ -240,4 +240,5 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
     display: flex; justify-content: flex-end;
     padding: var(--s4) 0 var(--s6); border-top: 1px solid var(--line);
   }
+  .tools-foot :global(a) { display: inline-flex; align-items: center; min-height: 1.5rem; }
 </style>

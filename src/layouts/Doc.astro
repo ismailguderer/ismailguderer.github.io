@@ -37,4 +37,6 @@ const home = import.meta.env.BASE_URL;
   .doc :global(section a:hover) { text-decoration-color: currentColor; }
   .foot { max-width: var(--measure); margin-top: var(--s8); padding-top: var(--s4); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s5); }
   .foot > :global(:last-child) { margin-left: auto; }
+  .foot { align-items: center; }
+  .foot :global(a) { display: inline-flex; align-items: center; min-height: 1.5rem; }
 </style>

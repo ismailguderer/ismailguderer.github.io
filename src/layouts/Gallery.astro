@@ -54,6 +54,7 @@ const home = import.meta.env.BASE_URL;
   }
   footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1) var(--s5); padding: var(--s4) var(--s5); font-size: 0.75rem; }
   footer p { opacity: 0.5; }
+  @media (max-width: 21rem) { footer { font-size: 0.68rem; padding-inline: var(--s3); } }
   @media (max-width: 40rem) { footer { justify-content: center; text-align: center; padding-block: var(--s3); } }
 
   @media (orientation: landscape) and (max-height: 32rem) {

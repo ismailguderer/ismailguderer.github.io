@@ -13,6 +13,8 @@ self.addEventListener('install', (event) => {
     const queue = [];
     const add = (u) => { if (!seen.has(u)) { seen.add(u); queue.push(u); } };
     add('/bio-assist/icon-192.png');
+    add('/bio-assist/icon-512.png');
+    add('/bio-assist/manifest.webmanifest');
     for (const url of PAGES) {
       const res = await fetch(url, { cache: 'no-cache' });
       if (!res.ok) throw new Error(`precache ${url}: ${res.status}`);
@@ -60,7 +62,7 @@ self.addEventListener('fetch', (event) => {
       });
       const first = await Promise.race([net.catch(() => null), new Promise((r) => setTimeout(r, 4000, null))]);
       if (first) return first;
-      return (await caches.match(url.pathname)) || net;
+      return (await caches.match(url.pathname)) || (await caches.match('/bio-assist/')) || net;
     })());
   }
 });

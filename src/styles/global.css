@@ -1,5 +1,12 @@
 @import '@fontsource-variable/inter/opsz.css';
 
+/* small file for European letters; the full Latin Extended file above still loads for any other letter */
+@font-face {
+  font-family: 'Inter Variable'; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url('../assets/fonts/inter-european-opsz.woff2') format('woff2-variations');
+  unicode-range: U+0100-0130, U+0132-0148, U+014A-0151, U+0154-017F, U+0218-021B, U+1E9E;
+}
+
 /* ---------- tokens ---------- */
 :root {
   --bg: #e3e6eb;          /* soft grey-blue, easy on the eyes */
@@ -170,6 +177,7 @@ a.tag-link:hover::before, a.tag-link:focus-visible::before { opacity: 1; animati
   border: 1px solid var(--line); background: transparent; color: var(--muted);
 }
 .chip:hover { color: var(--ink); border-color: var(--faint); }
+@media (pointer: coarse) { .chip { min-height: 44px; } }
 .chip[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
 /* ---------- print ---------- */
