@@ -1,0 +1,271 @@
+---
+// one album: full-screen photo stage
+import { Image, getImage } from 'astro:assets';
+import Gallery from '../../layouts/Gallery.astro';
+import { albums } from '../../lib/photos';
+import { cv } from '../../lib/cv';
+
+// albums without photos have no page
+export function getStaticPaths() {
+  return albums.filter((a) => a.photos.length).map((a) => ({ params: { album: a.id }, props: { album: a } }));
+}
+
+const { album } = Astro.props;
+const { photos } = album;
+// with two years or more, the rail holds one year at a time
+const years = album.yearList.length > 1 ? album.yearList : [];
+const glows = await Promise.all(photos.map((p) => getImage({ src: p.src, width: 48, format: 'webp' })));
+const home = import.meta.env.BASE_URL;
+---
+<Gallery title={`${album.title} | ${cv.person.name}`} back={{ href: `${home}photography/#${album.id}`, label: 'Albums' }}>
+  <div class="glow" slot="glow" aria-hidden="true">
+    {glows.map((g, i) => <img src={g.src} alt="" class:list={{ on: i === 0 }} />)}
+  </div>
+
+  <p class="series" slot="side">
+    {album.instagram
+      ? <a href={album.instagram} target="_blank" rel="noopener">
+          {album.title}
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none" /></svg>
+          <span class="sr-only">on Instagram</span>
+        </a>
+      : <span>{album.title}</span>}
+  </p>
+
+  <main id="main">
+    <h2 class="sr-only">{album.title}</h2>
+    {years.length > 1 && ['left', 'right'].map((side) => (
+      <nav class:list={['years', side, { shown: side === 'left' }]} aria-label="Years">
+        {years.map((y) => <button type="button" data-to-year={y} aria-current={String(y === photos[0].year)}>{y}</button>)}
+      </nav>
+    ))}
+    <ul class="photo-rail" tabindex="0" aria-label="Photographs" style={`--morph: cover-${album.id}`}>
+      {photos.map((p, i) => (
+        <li class:list={{ on: i === 0 }} data-id={p.file} data-year={p.year} data-title={p.title ?? ''} data-meta={p.meta}>
+          <Image src={p.src} alt={p.alt} widths={[360, 720, p.src.width].filter((w) => w <= p.src.width)} sizes="(orientation: landscape) and (max-height: 32rem) calc((100vh - 6.5rem) * 0.75), (min-width: 40rem) 33rem, 78vw" format="webp" quality={90} loading={i < 3 ? 'eager' : 'lazy'} />
+        </li>
+      ))}
+    </ul>
+    <div class="caption" aria-live="polite" data-caption-box>
+      <p class="title" data-title-line>{photos[0].title}</p>
+      <p class="meta" data-meta-line>{photos[0].meta}</p>
+    </div>
+    <div class="stepper">
+      {years.length > 1 && (
+        <>
+          <button type="button" data-step="-1" aria-label="Newer year" disabled>‹</button>
+          <p data-year-line aria-live="polite">{photos[0].year}</p>
+          <button type="button" data-step="1" aria-label="Older year">›</button>
+        </>
+      )}
+    </div>
+    <div class="ticks">
+      {photos.map((p, i) => <button type="button" aria-label={`Photo ${i + 1}: ${p.alt}`} aria-current={String(i === 0)}></button>)}
+    </div>
+  </main>
+</Gallery>
+
+<script>
+  const stage = document.querySelector('.stage')!;
+  const rail = document.querySelector<HTMLElement>('.photo-rail')!;
+  const slides = [...rail.querySelectorAll<HTMLElement>('li')];
+  const glows = [...document.querySelectorAll<HTMLElement>('.glow img')];
+  const ticks = [...document.querySelectorAll<HTMLButtonElement>('.ticks button')];
+  const captionBox = document.querySelector<HTMLElement>('[data-caption-box]')!;
+  const titleLine = captionBox.querySelector<HTMLElement>('[data-title-line]')!;
+  const metaLine = captionBox.querySelector<HTMLElement>('[data-meta-line]')!;
+  const yearButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-to-year]')];
+  const steps = [...document.querySelectorAll<HTMLButtonElement>('[data-step]')];
+  const yearLine = document.querySelector<HTMLElement>('[data-year-line]');
+  const years = [...new Set(slides.map((li) => li.dataset.year!))];
+  let set = slides; // the photos of the chosen year
+  let at = 0; // position within the set
+  let ready = false; // the address follows the photo only after the page is set up
+
+  // nine lines at most, paler the farther from the current one; a longer set slides under the middle
+  let first = 0;
+  const markTicks = () => {
+    const size = Math.min(set.length, 9);
+    const was = first;
+    first = Math.max(0, Math.min(at - Math.floor(size / 2), set.length - size));
+    // the lines change without animation while the row slides
+    const row = ticks[0].parentElement!;
+    row.classList.toggle('sliding', first !== was);
+    ticks.forEach((b, n) => {
+      const i = set.indexOf(slides[n]);
+      const slot = i - first;
+      b.hidden = i < 0 || slot < 0 || slot >= size;
+      b.style.setProperty('--d', String(Math.abs(i - at)));
+      b.setAttribute('aria-current', String(i === at));
+      if (i >= 0) b.setAttribute('aria-label', `Photo ${i + 1} of ${set.length}: ${slides[n].querySelector('img')!.alt}`);
+    });
+    void row.offsetWidth;
+    row.classList.remove('sliding');
+  };
+
+  const show = (next: number) => {
+    at = next;
+    const li = set[at];
+    const i = slides.indexOf(li);
+    [slides, glows].forEach((list) => list.forEach((el, n) => el.classList.toggle('on', n === i)));
+    titleLine.textContent = li.dataset.title!;
+    metaLine.textContent = li.dataset.meta!;
+    captionBox.animate([{ opacity: 0 }, { opacity: 1 }], 500);
+    // the left year list shows on the first photo, the right one on the last
+    document.querySelector('.years.left')?.classList.toggle('shown', at === 0);
+    document.querySelector('.years.right')?.classList.toggle('shown', at > 0 && at === set.length - 1);
+    markTicks();
+    if (ready) history.replaceState(null, '', `#${li.dataset.id}`);
+  };
+  const pick = (year: string) => {
+    set = slides.filter((li) => li.dataset.year === year);
+    slides.forEach((li) => { li.hidden = li.dataset.year !== year; });
+    first = 0;
+    rail.scrollTo({ left: 0, behavior: 'instant' });
+    yearButtons.forEach((b) => b.setAttribute('aria-current', String(b.dataset.toYear === year)));
+    if (yearLine) yearLine.textContent = year;
+    steps.forEach((b) => { b.disabled = !years[years.indexOf(year) + Number(b.dataset.step)]; });
+    show(0);
+  };
+  if (years.length > 1) pick(years[0]);
+  else show(0);
+
+  // the photo nearest the middle is the current one
+  const mark = () => {
+    const middle = rail.scrollLeft + rail.clientWidth / 2;
+    const distance = (li: HTMLElement) => Math.abs(li.offsetLeft + li.offsetWidth / 2 - middle);
+    const next = set.reduce((best, li, i) => (distance(li) < distance(set[best]) ? i : best), 0);
+    if (next !== at) show(next);
+  };
+  rail.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+
+  const go = (i: number) => {
+    const li = set[Math.max(0, Math.min(set.length - 1, i))];
+    rail.scrollTo({ left: li.offsetLeft - (rail.clientWidth - li.offsetWidth) / 2 });
+  };
+  // #<photo> in the address opens that photo
+  const open = () => {
+    const li = slides.find((el) => el.dataset.id === location.hash.slice(1));
+    if (!li) return;
+    if (years.length > 1) pick(li.dataset.year!);
+    const i = set.indexOf(li);
+    rail.scrollTo({ left: li.offsetLeft - (rail.clientWidth - li.offsetWidth) / 2, behavior: 'instant' });
+    show(i);
+  };
+  open();
+  ready = true;
+  addEventListener('hashchange', open);
+  slides.forEach((li) => li.addEventListener('click', () => { const n = set.indexOf(li); go(n === at ? n + 1 : n); }));
+  ticks.forEach((b, i) => b.addEventListener('click', () => go(set.indexOf(slides[i]))));
+  yearButtons.forEach((b) => b.addEventListener('click', () => pick(b.dataset.toYear!)));
+  steps.forEach((b) => b.addEventListener('click', () => {
+    pick(years[years.indexOf(set[at].dataset.year!) + Number(b.dataset.step)]);
+    if (b.disabled) (steps.find((s) => !s.disabled) ?? rail).focus({ preventScroll: true });
+  }));
+  // a mouse press takes no focus, so arrow keys afterwards draw no outline; Tab still does
+  [rail, ...ticks, ...yearButtons, ...steps].forEach((el) => el.addEventListener('mousedown', (e) => e.preventDefault()));
+  // the focus outline hides while the arrow keys browse, and returns with Tab
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') stage.classList.remove('browsing');
+    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: set.length - 1 }[e.key];
+    if (to === undefined || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if ((e.key === 'Home' || e.key === 'End') && document.documentElement.scrollHeight > innerHeight) return;
+    e.preventDefault();
+    stage.classList.add('browsing');
+    go(to);
+  });
+  // the wheel moves one photo per gesture; a gesture ends after 120 ms without wheel events
+  let last = 0;
+  let spent = false;
+  addEventListener('wheel', (e) => {
+    const scrolls = document.documentElement.scrollHeight > innerHeight;
+    if (scrolls || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    if (e.timeStamp - last > 120) spent = false;
+    last = e.timeStamp;
+    if (spent || Math.abs(e.deltaY) < 4) return;
+    spent = true;
+    go(at + Math.sign(e.deltaY));
+  }, { passive: false });
+</script>
+
+<style>
+  .series { grid-column: 3; justify-self: end; font-size: 0.85rem; font-weight: 300; letter-spacing: 0.08em; }
+  .series a, .series span:only-child {
+    display: inline-flex; align-items: center; gap: var(--s2); padding: 0.3rem 0.8rem; border-radius: 999px; color: rgb(255 255 255 / 0.75);
+  }
+  .series a { border: 1px solid rgb(255 255 255 / 0.14); transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+  .series a:hover { color: #fff; text-decoration: none; background: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.3); }
+  @media (max-width: 40rem) { .series { grid-column: 1; justify-self: center; } }
+  @media (orientation: landscape) and (max-height: 32rem) { .series { grid-column: 2; justify-self: end; } }
+
+  main { --w: max(9rem, min(78vw, (100svh - 17rem) * 0.75, 33rem)); position: relative; padding: 0; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+
+  /* wide screens: a year list in the empty space beside the first and the last photo */
+  .years {
+    position: absolute; z-index: 1; top: 50%; translate: 0 -50%; display: grid; gap: var(--s2);
+    opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+  }
+  .years.shown, .years:focus-within { opacity: 1; pointer-events: auto; }
+  .years.left { left: var(--s5); justify-items: start; }
+  .years.right { right: var(--s5); justify-items: end; }
+  .years button {
+    display: flex; align-items: center; gap: var(--s3); padding: 0.3rem 0; cursor: pointer;
+    font: inherit; font-size: 0.9rem; letter-spacing: 0.18em; color: inherit; background: none; border: 0; opacity: 0.45;
+  }
+  .years button::after { content: ''; width: 0; height: 1px; background: currentColor; transition: width 0.3s ease; }
+  .years.right button { flex-direction: row-reverse; }
+  .years button:hover { opacity: 0.8; }
+  .years button[aria-current='true'] { opacity: 1; }
+  .years button[aria-current='true']::after { width: 2rem; }
+
+  /* narrow screens: one year with arrows */
+  .stepper { display: none; height: 2.5rem; justify-content: center; align-items: center; gap: var(--s4); }
+  .stepper p { font-size: 0.85rem; letter-spacing: 0.22em; margin-right: -0.22em; }
+  .stepper button { width: 2.5rem; height: 2.5rem; font: inherit; font-size: 1.4rem; line-height: 1; color: inherit; background: none; border: 0; cursor: pointer; }
+  .stepper button:disabled { opacity: 0.2; cursor: default; }
+  @media (max-width: 56rem) {
+    .years { display: none; }
+    .stepper { display: flex; }
+    main { --w: max(9rem, min(78vw, (100svh - 20rem) * 0.75, 33rem)); }
+  }
+  .photo-rail {
+    position: relative; display: flex; align-items: center; gap: clamp(0.75rem, 3vw, 2.5rem);
+    padding: var(--s4) calc(50% - var(--w) / 2); overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+  }
+  /* the rail clips what overflows it: the shadow stays within its var(--s4) padding */
+  .photo-rail:focus-visible { outline: 1px solid rgb(255 255 255 / 0.4); outline-offset: -2px; }
+  :global(.stage.browsing) .photo-rail:focus-visible { outline: none; }
+  .photo-rail li {
+    flex: 0 0 var(--w); aspect-ratio: 3 / 4; scroll-snap-align: center; cursor: pointer; overflow: hidden; border-radius: 2px;
+    opacity: 0.28; transform: scale(0.84); filter: grayscale(1);
+    transition: opacity 0.5s ease, transform 0.5s ease, filter 0.5s ease, box-shadow 0.5s ease;
+  }
+  /* the current photo and its album cover morph into each other between pages */
+  .photo-rail li.on { view-transition-name: var(--morph); }
+  .photo-rail li.on { opacity: 1; transform: none; filter: none; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 0.25rem 0.75rem rgb(0 0 0 / 0.5); }
+  .photo-rail li[hidden], .ticks button[hidden] { display: none; }
+  .photo-rail img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* fixed height, so an empty line does not move the stage */
+  .caption { min-height: 3.2rem; text-align: center; padding: 0 var(--s4); line-height: 1.4; }
+  .title { font-size: 1rem; font-weight: 400; letter-spacing: 0.02em; }
+  .meta { margin-top: var(--s1); font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.55; }
+
+  .ticks { display: flex; justify-content: center; padding: 0 var(--s4); }
+  .ticks button { flex: 0 1 1.75rem; height: 1.75rem; min-width: 0; padding: 0 2px; background: none; border: 0; cursor: pointer; }
+  .ticks button::before { content: ''; display: block; height: 1px; background: rgb(255 255 255 / 0.5); opacity: calc(1 - (var(--d, 1) - 1) * 0.1); transition: background 0.3s ease, height 0.3s ease, opacity 0.3s ease; }
+  .ticks.sliding button::before { transition: none; }
+  .ticks button[aria-current='true']::before { height: 2px; background: #fff; opacity: 1; }
+
+  /* phones on their side: the header floats over the corners and the photo takes the height; the footer is a scroll away */
+  @media (orientation: landscape) and (max-height: 32rem) {
+    main { --w: min((100svh - 6.5rem) * 0.75, 60vw); min-height: 100svh; grid-row: 1 / 3; }
+    .photo-rail { padding-block: var(--s3); }
+    .photo-rail li { box-shadow: none; }
+    .caption { min-height: 1.4rem; display: flex; justify-content: center; align-items: baseline; gap: var(--s4); }
+    .meta { margin: 0; }
+    .stepper, .stepper button { height: 2rem; }
+    .years { top: 60%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .photo-rail { scroll-behavior: auto; } .photo-rail li { transition: none; } }
+</style>

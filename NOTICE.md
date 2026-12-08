@@ -13,6 +13,7 @@ The code is distributed without any warranty; see the license for details.
 
 ## Exceptions
 
+- Photographs (`src/assets/photography/`): all rights reserved, including their use for text and data mining. They may not be copied, modified or reused without prior written permission.
 - Portrait photograph (`src/assets/photo.jpg`): all rights reserved. It may not be copied, modified or reused without prior written permission.
 - `src/data/squiggle.json`: current levels taken from [nanoporetech/kmer_models](https://github.com/nanoporetech/kmer_models), (c) 2016 Oxford Nanopore Technologies Ltd., [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/).
 - Brand names and logos belong to their respective owners.

@@ -71,4 +71,4 @@ For a project repo (`github.com/<username>/cv`), also add `base: '/cv'` in `astr
 
 ## License
 
-Code: GPL-3.0-or-later. Content: CC BY 4.0. The portrait and some data are excluded; see [NOTICE.md](NOTICE.md).
+Code: GPL-3.0-or-later. Content: CC BY 4.0. The portrait, the photographs and some data are excluded; see [NOTICE.md](NOTICE.md).

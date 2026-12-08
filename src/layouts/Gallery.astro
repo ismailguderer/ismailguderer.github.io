@@ -1,0 +1,76 @@
+---
+// dark full-screen frame of the photo pages; the "side" slot sits at the top right
+import Base from './Base.astro';
+import { cv } from '../lib/cv';
+import { address } from '../data/impressum';
+interface Props { title: string; back: { href: string; label: string }; }
+const { title, back } = Astro.props;
+const home = import.meta.env.BASE_URL;
+---
+<Base title={title} description={`Photographs by ${cv.person.name}.`} theme="dark" themeColor="#07090d" noShare>
+  <Fragment slot="head">
+    <meta name="robots" content="noindex, noimageindex" />
+    <!-- reserves text and data mining rights -->
+    <meta name="tdm-reservation" content="1" />
+  </Fragment>
+
+  <div class="stage">
+    <slot name="glow" />
+
+    <header>
+      <a class="back" href={back.href}>← {back.label}</a>
+      <h1>Photography</h1>
+      <slot name="side" />
+    </header>
+
+    <slot />
+
+    <footer>
+      <p>© {cv.person.name}. Photographs: all rights reserved.</p>
+      <p>{address.length > 0 && <Fragment><a href={`${home}impressum/`}>Impressum</a> · </Fragment>}<a href={`${home}privacy/`}>Privacy</a> · <a href={`${home}license/`} rel="license">License</a></p>
+    </footer>
+  </div>
+</Base>
+
+<style>
+  .stage {
+    min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr);
+    background: #07090d; color: #e6e9ee; position: relative; isolation: isolate; overflow: hidden;
+  }
+  header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--s2) var(--s4); padding: var(--s4) var(--s5); }
+  .back { justify-self: start; font-size: 0.85rem; opacity: 0.6; }
+  .back:hover, footer a:hover { color: inherit; opacity: 1; }
+  h1 { grid-column: 2; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.55em; margin-right: -0.55em; text-transform: uppercase; }
+  @media (max-width: 40rem) {
+    header { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .back { justify-self: center; }
+    h1 { grid-column: 1; }
+  }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s1) var(--s5); padding: var(--s4) var(--s5); font-size: 0.75rem; }
+  footer p { opacity: 0.5; }
+  @media (max-width: 40rem) { footer { justify-content: center; text-align: center; } }
+
+  @media (orientation: landscape) and (max-height: 32rem) {
+    header { position: absolute; inset: 0 0 auto; z-index: 2; grid-template-columns: 1fr auto; padding: var(--s3) var(--s4); text-shadow: 0 0 0.5rem #000; pointer-events: none; }
+    header > :global(*) { pointer-events: auto; }
+    h1 { display: none; }
+    .back { justify-self: start; }
+  }
+
+  /* the third header item has one height, so both pages put their photos at the same level */
+  :global(.series) { height: 2.125rem; display: flex; align-items: center; }
+
+  /* soft light in the colours of a photo: the "glow" slot holds one tiny image each, .on shows it */
+  :global(.glow) { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  :global(.glow img) { position: absolute; inset: -15%; width: 130%; height: 130%; object-fit: cover; filter: blur(70px) saturate(1.4); opacity: 0; transition: opacity 0.9s ease; }
+  :global(.glow img.on) { opacity: 0.38; }
+  @media (prefers-reduced-motion: reduce) { :global(.glow img) { transition: none; } }
+</style>
+
+<style is:global>
+  /* cross-fade between photo pages, where the browser supports it */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  }
+</style>

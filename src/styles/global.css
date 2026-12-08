@@ -145,6 +145,22 @@ main { padding: 0 var(--s4) var(--s8); }
   display: inline-block; padding: 0.2rem 0.65rem; border: 1px solid var(--line); border-radius: var(--r);
   background: var(--surface); font-size: 0.925rem; line-height: 1.6;
 }
+/* a tag that is a link: looks like the others until hover or focus, then blue shapes drift inside it */
+a.tag-link { position: relative; isolation: isolate; overflow: hidden; transition: border-color 0.4s ease, box-shadow 0.4s ease; }
+a.tag-link::before {
+  content: ''; position: absolute; inset: -150% -40%; z-index: -1; opacity: 0; transition: opacity 0.5s ease; filter: blur(5px);
+  background:
+    radial-gradient(circle at 32% 42%, color-mix(in srgb, var(--trace) 70%, transparent) 0 9%, transparent 22%),
+    radial-gradient(circle at 68% 58%, color-mix(in srgb, var(--accent) 60%, transparent) 0 11%, transparent 26%),
+    conic-gradient(from 40deg, transparent, color-mix(in srgb, var(--trace) 45%, transparent), transparent 35%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 75%);
+}
+a.tag-link:hover, a.tag-link:focus-visible {
+  color: inherit; text-decoration: none; border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: 0 0 1.1rem color-mix(in srgb, var(--trace) 35%, transparent);
+}
+a.tag-link:hover::before, a.tag-link:focus-visible::before { opacity: 1; animation: drift 5s linear infinite; }
+@keyframes drift { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { a.tag-link:hover::before, a.tag-link:focus-visible::before { animation: none; } }
 
 /* chips (filters) */
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s5); }

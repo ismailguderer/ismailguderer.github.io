@@ -17,7 +17,8 @@ export default defineConfig({
   site: 'https://ismailguderer.github.io',
   // unminified HTML keeps view-source readable
   compressHTML: false,
-  integrations: [react(), sitemap()],
+  // the photo pages are left out of the sitemap
+  integrations: [react(), sitemap({ filter: (page) => !page.includes('/photography/') })],
   vite: {
     resolve: {
       alias: { '@bio-assist': resolve(bioAssist, 'src') },
