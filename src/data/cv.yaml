@@ -3,7 +3,7 @@
 
 site:
   title: Ismail Guderer | PhD Candidate, Leibniz Institute on Aging
-  description: PhD Candidate in Bioinformatics at the Leibniz Institute on Aging (FLI), Jena. I study how the gut microbiome influences aging in the African turquoise killifish.
+  description: PhD Candidate in Bioinformatics at the Leibniz Institute on Aging (FLI), Jena. I study how the gut microbiome influences ageing in the African turquoise killifish.
 
 person:
   name: İsmail Güderer
@@ -15,7 +15,7 @@ person:
   location: Jena, Germany
   statement: I study how organisms age, reading it one long molecule at a time.
   about:
-    - I am a PhD candidate in bioinformatics in the Dönertaş Group at the Leibniz Institute on Aging, Fritz Lipmann Institute (FLI), in Jena. In my thesis, I combine Nanopore long-read sequencing, single-cell transcriptomics, and metagenomics to ask how the gut microbiome influences aging in the African turquoise killifish (Nothobranchius furzeri).
+    - I am a PhD candidate in bioinformatics in the Dönertaş Group at the Leibniz Institute on Aging, Fritz Lipmann Institute (FLI), in Jena. In my thesis, I combine Nanopore long-read sequencing, single-cell transcriptomics, and metagenomics to ask how the gut microbiome influences ageing in the African turquoise killifish (Nothobranchius furzeri).
     - Before joining FLI, I spent seven years at Middle East Technical University (METU) in Ankara, where I studied aldo-keto reductases in colorectal cancer by in vitro and in silico methods. As a research assistant, I also coordinated two student laboratory courses; taught cell biology, genetics, epigenetics, and evolution; and ran the department's IT services, including its website.
   email: null
   # sidebar portrait from src/assets; null shows initials
@@ -40,12 +40,12 @@ institutions:
   University of Jena: https://www.uni-jena.de/en
 
 # rendered as "Research Interests" above Skills
-interests: [Aging, Cancer, Computational Biology, Metagenomics, Transcriptomics]
+interests: [Ageing, Cancer, Computational Biology, Metagenomics, Transcriptomics]
 
 # groups keep this order; items are sorted alphabetically
 skills:
   - group: Laboratory Techniques
-    items: [Bacterial Transformation, Cell Culture, Cell Cycle Assays, Cloning, Flow Cytometry, Gel Electrophoresis, Lentivirus Production and Transduction, Motility Assays, Nanopore Library Preparation, PCR and qRT-PCR, Proliferation Assays, Protein Isolation, RNA and DNA Isolation, SDS-PAGE and Western Blotting, Transfection]
+    items: [Bacterial Transformation, Cell Culture, Cell Cycle Assays, Cloning, Flow Cytometry, Gel Electrophoresis, Lentivirus Production and Transduction, Motility Assays, Nanopore Library Preparation, Nanopore Single-Cell Library Preparation (10x cDNA), PCR and qRT-PCR, Proliferation Assays, Protein Isolation, RNA and DNA Isolation, SDS-PAGE and Western Blotting, Transfection]
   - group: Programming
     items: [Bash, C, CSS, Git, HPC Clusters (SGE), HTML, JavaScript, Linux, Python, R, R Markdown, React]
   - group: Omics
@@ -64,8 +64,8 @@ experience:
     start: "2024-02"
     end: null
     points:
-      - Study how the gut microbiome influences aging in the African turquoise killifish with Nanopore long-read sequencing, single-cell transcriptomics, and metagenomics.
-      - Characterize age-related changes in the microbiome of the mosquito Aedes aegypti.
+      - Study how the gut microbiome influences ageing in the African turquoise killifish with Nanopore long-read sequencing, single-cell transcriptomics, and metagenomics.
+      - Characterise age-related changes in the microbiome of the mosquito Aedes aegypti.
   - role: Research Assistant
     org: Middle East Technical University
     location: Ankara, Turkey
@@ -99,7 +99,7 @@ education:
     location: Jena, Germany
     start: "2024-02"
     end: null
-    thesis: Influence of gut microbiome on killifish aging
+    thesis: Influence of gut microbiome on killifish ageing
     supervisors: Dr. Handan Melike Dönertaş
     cosupervisor: Prof. Dario Riccardo Valenzano
   - degree: MSc in Biology
@@ -136,14 +136,14 @@ publications:
     year: "2026"
     status: Review
     url: https://doi.org/10.1002/1873-3468.70397
-    tags: [Aging, Microbiome]
+    tags: [Ageing, Microbiome]
   - title: Integrative transcriptomic identification of cellular senescence beyond marker limitations
     authors: [Lu J, Güderer İ, Alvi T, Olenik M, Dönertaş HM]
     venue: bioRxiv
     year: "2026"
     status: Preprint
     url: https://doi.org/10.64898/2026.01.02.697374
-    tags: [Aging, Transcriptomics]
+    tags: [Ageing, Transcriptomics]
   - title: Synthesis and photoluminescence properties of Ce³⁺/Tb³⁺ and Eu³⁺ ions doped GdB₃O₆/Ca₁₀(PO₄)₆(OH)₂ core/shell particles as well as its cytotoxicity against colon cancer cells
     authors: [Uzun MB, Güderer İ, Banerjee S, Yılmaz A]
     venue: Journal of Molecular Structure, 1321, 139921
@@ -178,12 +178,12 @@ publications:
 
 # kind: talk | poster | teaching | communication | organizing
 outreach:
-  - title: Alternative splicing in the aging gut
+  - title: Alternative splicing in the ageing gut
     kind: talk
     date: "2026-05"
     org: FLI Retreat 2026, Luisenthal, Germany
     authors: [Güderer İ, Naumann U, Atienza P, Bens M, Conesa A, Dönertaş HM]
-  - title: Single-cell analysis of alternative splicing dynamics during killifish aging
+  - title: Single-cell analysis of alternative splicing dynamics during killifish ageing
     kind: poster
     date: "2025-06"
     org: 2025 Nothobranchius Symposium, Jena, Germany
@@ -221,7 +221,7 @@ outreach:
     date: "2013-09"
     end: "2018-02"
     org: Middle East Technical University, Ankara, Turkey
-    text: Organized scientific conferences and seminars on evolutionary and molecular biology; served on the administrative board (2014-2016) and the supervisory board (2017-2018).
+    text: Organised scientific conferences and seminars on evolutionary and molecular biology; served on the administrative board (2014-2016) and the supervisory board (2017-2018).
 
 courses:
   - title: Workshop on Documenting Animal Experiments

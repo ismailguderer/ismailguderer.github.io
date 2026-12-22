@@ -55,7 +55,7 @@ const eduItems = education.map((e) => ({
   ].filter(Boolean) as { label: string; value: string }[],
 }));
 
-const kindLabel = { talk: 'Talk', poster: 'Poster', teaching: 'Teaching', communication: 'Science Communication', organizing: 'Organizing' } as const;
+const kindLabel = { talk: 'Talk', poster: 'Poster', teaching: 'Teaching', communication: 'Science Communication', organizing: 'Organising' } as const;
 const byDate = <T extends { date?: string; year?: string; start?: string }>(arr: T[]) =>
   [...arr].sort((a, b) => (b.date ?? b.year ?? b.start ?? '').localeCompare(a.date ?? a.year ?? a.start ?? ''));
 ---
