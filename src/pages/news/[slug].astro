@@ -1,0 +1,111 @@
+---
+import { render } from 'astro:content';
+import News from '../../layouts/News.astro';
+import { cv, fmt } from '../../lib/cv';
+import { getNews } from '../../lib/news';
+
+export async function getStaticPaths() {
+  const posts = await getNews();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, nearby: posts.slice(Math.max(0, Math.min(i - 3, posts.length - 7))).slice(0, 7), newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, nearby, newer, older } = Astro.props;
+const { Content } = await render(post);
+const { title, kind, summary, abstract = summary, date, url, group, site, siteLabel } = post.data;
+// the button text follows the kind of post
+const urlLabel = { Preprint: 'Read the preprint', Review: 'Read the review', Poster: 'See the poster', Talk: 'See the talk' }[kind] ?? 'Read the paper';
+const links = [
+  url && { href: url, label: urlLabel },
+  group && { href: group, label: 'Lab announcement' },
+  site && { href: site, label: siteLabel ?? 'Visit the website' },
+].filter((l) => !!l);
+---
+<News title={`${title} | ${cv.person.name}`} description={summary} ogType="article" up={{ href: '/news/', label: 'News Archive' }} pages={nearby.map((p) => ({ href: `/news/${p.id}/`, label: p.data.title, current: p.id === post.id }))}>
+  <p class="up small"><a href="/news/">← News Archive</a></p>
+
+  <article>
+    <header>
+      <p class="meta"><time class="muted tnum" datetime={date}>{fmt(date)}</time><span class="tag">{kind}</span></p>
+      <h1><span style={`view-transition-name: title-${post.id}`}>{title}</span></h1>
+    </header>
+    <section class="abstract" aria-labelledby="abstract-label">
+      <h2 id="abstract-label">Abstract</h2>
+      <p>{abstract}</p>
+    </section>
+    {links.length > 0 && (
+      <ul class="sources">
+        {links.map((l) => (
+          <li>
+            <a class="source glow-panel" href={l.href} target="_blank" rel="noopener">
+              <span>{l.label}<span class="muted">{new URL(l.href).hostname}</span><span class="sr-only"> (opens in a new tab)</span></span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    <div class="body"><Content /></div>
+  </article>
+
+  <nav class="more" aria-label="More news">
+    {older && <a class="older" href={`/news/${older.id}/`}><span class="muted">← Older</span>{older.data.title}</a>}
+    {newer && <a class="newer" href={`/news/${newer.id}/`}><span class="muted">Newer →</span>{newer.data.title}</a>}
+  </nav>
+</News>
+
+<script>
+  // coming from the archive, the links back to it step back in history so the browser restores the scroll position
+  const cameFromArchive = (() => {
+    try { const r = new URL(document.referrer); return r.origin === location.origin && r.pathname === '/news/'; } catch { return false; }
+  })();
+  if (cameFromArchive && history.length > 1) {
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[href="/news/"]');
+      if (!a || a.target === '_blank') return;
+      e.preventDefault();
+      history.back();
+    });
+  }
+</script>
+
+<style>
+  /* on wide screens the side menu has the way back */
+  .up a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (min-width: 64rem) { .up { display: none; } }
+  .meta { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s5); }
+  .meta .tag { padding: 0 0.45rem; font-size: 0.78rem; }
+  time { font-size: var(--label); }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 200; letter-spacing: -0.035em; line-height: 1.1; margin-top: var(--s3); text-wrap: balance; }
+  h1 span { display: inline-block; }
+  .body { margin-top: var(--s6); font-size: 1.05rem; line-height: 1.8; }
+  .body > :global(* + *) { margin-top: var(--s5); }
+  .body :global(ul), .body :global(ol) { padding-left: 1.2rem; }
+  .body :global(ul) { list-style: disc; }
+  .body :global(ol) { list-style: upper-roman; padding-left: 2rem; }
+  .body :global(ol li) { line-height: 1.5; }
+  .body :global(li::marker) { color: var(--accent); }
+  .body :global(li + li) { margin-top: var(--s4); }
+  .body :global(li strong) { font-weight: 600; font-size: 1.1rem; }
+  .abstract { margin-top: var(--s6); padding-left: var(--s4); border-left: 3px solid var(--accent); font-size: 1.05rem; line-height: 1.8; }
+  .abstract h2 { margin: 0 0 var(--s1); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  .abstract p { margin: 0; }
+  @media (min-width: 40rem) { .abstract { text-align: justify; } }
+  @media (min-width: 40rem) { .body :global(p), .body :global(li) { text-align: justify; } }
+  .body :global(img) { max-width: 100%; height: auto; border-radius: 10px; }
+  .body :global(a) { text-decoration: underline; }
+  .sources { display: flex; flex-wrap: wrap; gap: var(--s3); margin: var(--s5) 0 0; padding: 0; list-style: none; }
+  .source { display: inline-flex; align-items: center; gap: var(--s5); padding: var(--s3) var(--s4); }
+  .source span:first-child { display: grid; }
+  .source .muted { font-size: 0.8rem; }
+  .source:hover { border-color: var(--accent); text-decoration: none; }
+  .body, .abstract { overflow-wrap: break-word; hyphens: auto; }
+  .more { display: grid; gap: var(--s4); margin-top: var(--s8); }
+  @media (min-width: 40rem) { .more { grid-template-columns: 1fr 1fr; } .newer { grid-column: 2; grid-row: 1; text-align: right; } .older { grid-row: 1; } }
+  .more a { display: grid; gap: var(--s1); padding: var(--s4); border: 1px solid var(--line); border-radius: 14px; }
+  .more a:hover { border-color: var(--accent); text-decoration: none; }
+  .more .muted { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; }
+</style>

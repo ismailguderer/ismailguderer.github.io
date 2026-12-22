@@ -5,8 +5,10 @@ import { photo } from '../lib/photo';
 import ThemeIcon from './ThemeIcon.astro';
 const { person } = cv;
 // `back` marks a subpage: no portrait or print button, and the name links to it
-interface Props { items?: { id: string; label: string }[]; back?: string; }
-const { items = sections, back } = Astro.props;
+// `up` replaces the project link with a link one level higher; `pages` lists sibling pages
+interface Link { href: string; label: string; current?: boolean; }
+interface Props { items?: { id: string; label: string }[]; filters?: { id: string; label: string }[]; itemsTitle?: string; back?: string; up?: Link; pages?: Link[]; }
+const { items = sections, filters, itemsTitle, back, up, pages = [] } = Astro.props;
 const top = back ?? '#top';
 // listed under the name on subpages
 const projects = [{ path: 'bio-assist/', name: 'BIO-ASSIST' }];
@@ -34,16 +36,31 @@ const projects = [{ path: 'bio-assist/', name: 'BIO-ASSIST' }];
     <a class="mark" href={top}>{back && '← '}{person.name}</a>
     <p class="rail-role muted small">{!back && person.role}</p>
     {back && <ul class="projects small">
-      {projects.map((p) => <li><a class="muted" href={`${back}${p.path}`}>← {p.name}</a></li>)}
+      {(up ? [up] : projects.map((p) => ({ href: `${back}${p.path}`, label: p.name }))).map((l) => <li><a class="muted" href={l.href}>← {l.label}</a></li>)}
     </ul>}
 
     <nav aria-label="Sections">
+      {itemsTitle && <p class="filters-title small muted" aria-hidden="true">{itemsTitle}</p>}
       <ul class="nav-list">
         {items.map((s) => (
           <li><a href={`#${s.id}`} data-nav={s.id}>{s.label}</a></li>
         ))}
+        {pages.map((p) => (
+          <li><a href={p.href} aria-current={p.current ? 'true' : undefined}>{p.label}</a></li>
+        ))}
       </ul>
     </nav>
+
+    {filters && (
+      // shown by the page's script, so without JavaScript the list simply stays complete
+      <div class="filters" data-filters hidden role="group" aria-label="Filter by type">
+        <p class="filters-title small muted">Type</p>
+        <div class="filter-btns">
+          {filters.map((f) => <button type="button" class="chip" data-filter={f.id} aria-pressed={f.id === filters[0].id ? 'true' : 'false'}>{f.label}</button>)}
+        </div>
+        <p class="small muted" data-filter-count role="status"></p>
+      </div>
+    )}
 
     <div class="rail-foot">
       <button class="tool" type="button" data-theme-toggle>
@@ -113,12 +130,27 @@ const projects = [{ path: 'bio-assist/', name: 'BIO-ASSIST' }];
     padding: 0.5rem 0; font-size: 1.15rem; text-decoration: none; color: var(--muted);
   }
   .nav-list a::before {
-    content: ''; width: 0.9rem; height: 1px; background: var(--faint);
+    content: ''; flex: none; width: 0.9rem; height: 1px; background: var(--faint);
     transition: width 0.2s ease, background 0.2s ease;
   }
   .nav-list a:hover { color: var(--ink); }
   .nav-list a[aria-current='true'] { color: var(--ink); }
   .nav-list a[aria-current='true']::before { width: 1.8rem; background: var(--accent); height: 2px; }
+
+  .filters { margin-top: var(--s5); }
+  .filters[hidden] { display: none; }
+  .filters-title { margin-bottom: var(--s2); }
+  nav > .filters-title { margin-top: var(--s5); }
+  .filter-btns { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .chip {
+    font: inherit; font-size: 0.85rem; color: var(--muted); cursor: pointer; background: none;
+    border: 1px solid var(--line); border-radius: 999px; padding: 0.2rem 0.75rem; min-height: 32px;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--muted); }
+  .chip[aria-pressed='true'] { color: var(--ink); border-color: var(--accent); }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (pointer: coarse) { .chip { min-height: 44px; } }
+  [data-filter-count] { margin-top: var(--s2); }
 
   .rail-foot { display: grid; gap: var(--s2); margin-top: var(--s6); justify-items: start; }
   .tool {
@@ -163,7 +195,7 @@ const projects = [{ path: 'bio-assist/', name: 'BIO-ASSIST' }];
     if (btn) btn.textContent = open ? 'Close' : 'Menu';
   };
   btn?.addEventListener('click', () => setOpen(!rail?.classList.contains('open')));
-  rail?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  rail?.querySelectorAll('a, [data-filter]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 
   bindThemeToggle();

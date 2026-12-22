@@ -24,7 +24,6 @@ const Schema = z.object({
     links: z.array(z.object({ label: str, url: z.string() })).default([]),
   }),
   institutions: z.record(z.string(), z.string()).default({}),
-  news: z.array(z.object({ date, text: str, url })).default([]),
   interests: z.array(str).default([]),
   skills: z.array(z.object({ group: str, items: z.array(str) })).default([]),
   experience: z

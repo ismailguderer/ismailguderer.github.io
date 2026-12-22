@@ -7,6 +7,9 @@
   unicode-range: U+0100-0130, U+0132-0148, U+014A-0151, U+0154-017F, U+0218-021B, U+1E9E;
 }
 
+/* the font has no italic face, so the slanted text gets room before the next character */
+em { padding-right: 0.15em; }
+
 /* ---------- tokens ---------- */
 :root {
   --bg: #e3e6eb;          /* soft grey-blue, easy on the eyes */
@@ -28,6 +31,8 @@
 
   --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem;
   --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4.5rem; --s9: 7rem;
+  --label: 0.9rem;  /* dates and muted labels beside content */
+  --date-col: 5.5rem;  /* width of the date column in lists */
 
   --rail: 15rem;
   --measure: 54rem;
@@ -133,15 +138,15 @@ main { padding: 0 var(--s4) var(--s8); }
 /* justified from tablet width up; left-aligned on phones, where justified lines open wide gaps */
 .prose p, .text { text-align: left; }
 @media (min-width: 40rem) {
-  .prose p, .text { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+  .prose p, .text { text-align: justify; }
 }
 
 /* generic dated list: date column + body */
 .dated { display: grid; gap: var(--s5); }
 .dated > li { display: grid; gap: var(--s1) var(--s5); grid-template-columns: 1fr; }
-.dated .when { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.dated .when { color: var(--muted); font-size: var(--label); font-variant-numeric: tabular-nums; }
 @media (min-width: 40rem) {
-  .dated > li { grid-template-columns: 7.5rem minmax(0, 1fr); }
+  .dated > li { grid-template-columns: var(--date-col) minmax(0, 1fr); }
   .dated .when { padding-top: 0.12rem; }
   .dated .when .r { display: block; }   /* date ranges stack: start / to / end */
 }
@@ -199,4 +204,13 @@ a.tag-link:hover::before, a.tag-link:focus-visible::before { opacity: 1; animati
   li, .entry { break-inside: avoid; }
   a { text-decoration: none; }
   .tag { border: 0; padding: 0; background: none; font-size: inherit; }
+}
+
+/* a soft light on highlighted cards */
+.glow-panel {
+  position: relative; overflow: hidden; isolation: isolate; border-radius: 14px; border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 12% 0%, color-mix(in srgb, var(--trace) 26%, transparent), transparent 60%),
+    radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%),
+    var(--surface);
 }

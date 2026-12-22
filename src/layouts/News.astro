@@ -1,0 +1,38 @@
+---
+// News pages: the CV's side menu around a freer, card-based page
+import Base from './Base.astro';
+import Nav from '../components/Nav.astro';
+import { address } from '../data/impressum';
+interface Link { href: string; label: string; current?: boolean; }
+interface Props { title: string; description: string; items?: { id: string; label: string }[]; filters?: { id: string; label: string }[]; itemsTitle?: string; up?: Link; pages?: Link[]; ogType?: 'website' | 'article'; }
+const { title, description, items = [], filters, itemsTitle, up, pages, ogType } = Astro.props;
+const home = import.meta.env.BASE_URL;
+---
+<Base title={title} description={description} ogType={ogType} darkTopBar>
+  <link slot="head" rel="alternate" type="application/rss+xml" title="News" href="/news/rss.xml" />
+  <div class="shell">
+    <Nav items={items} itemsTitle={itemsTitle} filters={filters} back={home} up={up} pages={pages} />
+    <main id="main" class="news-main">
+      <slot />
+      <footer class="foot muted small">
+        <p>{address.length > 0 && <Fragment><a href={`${home}impressum/`}>Impressum</a> · </Fragment>}<a href={`${home}privacy/`}>Privacy</a> · <a href={`${home}license/`} rel="license">License</a> · <a href="/news/rss.xml">RSS</a></p>
+      </footer>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .news-main { padding-top: var(--s6); }
+  .foot { max-width: var(--measure); margin-top: var(--s8); padding-top: var(--s4); border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
+  .foot a { display: inline-flex; align-items: center; min-height: 1.5rem; }
+  /* same text width as the front page: the measure, less its 6% inset */
+  .news-main > :global(:not(.foot)) { width: 94%; max-width: calc(var(--measure) * 0.94); }
+</style>
+
+<style is:global>
+  /* the title moves into its place on the post page */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-group(*) { animation-duration: 0.45s; }
+  }
+</style>

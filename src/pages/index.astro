@@ -219,8 +219,8 @@ const byDate = <T extends { date?: string; year?: string; start?: string }>(arr:
   .interests { display: flex; flex-wrap: wrap; gap: var(--s2); }
   .skills { margin: 0; display: grid; gap: var(--s5); }
   .skills > div { display: grid; gap: var(--s2) var(--s5); }
-  @media (min-width: 40rem) { .skills > div { grid-template-columns: 7.5rem minmax(0, 1fr); } }
-  .skills dt { font-size: 0.9rem; padding-top: 0.15rem; }
+  @media (min-width: 40rem) { .skills > div { grid-template-columns: var(--date-col) minmax(0, 1fr); } }
+  .skills dt { font-size: var(--label); padding-top: 0.15rem; }
   .skills dd { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
   .authors { color: var(--muted); }
   .authors strong { color: var(--ink); font-weight: 600; }

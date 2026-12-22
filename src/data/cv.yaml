@@ -39,21 +39,6 @@ institutions:
   Competence Center for Digital Research (zedif): https://www.zedif.uni-jena.de/en
   University of Jena: https://www.uni-jena.de/en
 
-# front-page news, newest first
-news:
-  - date: "2026-06"
-    text: Our review on design and analysis strategies for robust microbiome ageing research was published in FEBS Letters.
-    url: https://doi.org/10.1002/1873-3468.70397
-  - date: "2026-05"
-    text: I gave a talk on alternative splicing in the aging gut at the FLI Retreat.
-  - date: "2026-01"
-    text: Our preprint on the integrative transcriptomic identification of cellular senescence is out on bioRxiv.
-    url: https://doi.org/10.64898/2026.01.02.697374
-  - date: "2025-06"
-    text: I presented a poster on single-cell alternative splicing dynamics during killifish aging at the 2025 Nothobranchius Symposium in Jena.
-  - date: "2024-02"
-    text: I started my PhD in the Dönertaş Group at FLI, Jena.
-
 # rendered as "Research Interests" above Skills
 interests: [Aging, Cancer, Computational Biology, Metagenomics, Transcriptomics]
 
@@ -160,7 +145,7 @@ publications:
     url: https://doi.org/10.64898/2026.01.02.697374
     tags: [Aging, Transcriptomics]
   - title: Synthesis and photoluminescence properties of Ce³⁺/Tb³⁺ and Eu³⁺ ions doped GdB₃O₆/Ca₁₀(PO₄)₆(OH)₂ core/shell particles as well as its cytotoxicity against colon cancer cells
-    authors: [Uzun MB, Güderer İ, Banerjee S, Yilmaz A]
+    authors: [Uzun MB, Güderer İ, Banerjee S, Yılmaz A]
     venue: Journal of Molecular Structure, 1321, 139921
     year: "2024"
     url: https://doi.org/10.1016/j.molstruc.2024.139921
@@ -207,7 +192,7 @@ outreach:
     kind: poster
     date: "2024-05"
     org: FLI Retreat 2024, Luisenthal, Germany
-    authors: [Güderer İ, Altinli M, Dönertaş HM]
+    authors: [Güderer İ, Altınlı M, Dönertaş HM]
   - title: Metabolic rewiring in AKR1B10 expressing colorectal cancer cells
     kind: talk
     date: "2022-03"

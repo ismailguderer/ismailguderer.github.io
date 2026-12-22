@@ -1,0 +1,59 @@
+---
+// one row per news item, shared by the front page and the archive
+import type { CollectionEntry } from 'astro:content';
+import { fmt } from '../lib/cv';
+interface Props { posts: CollectionEntry<'news'>[]; year?: string; }
+const { posts, year } = Astro.props;
+---
+<ul class="rows">
+  {year && <li class="year" aria-hidden="true"><span class="tnum">{year}</span></li>}
+  {posts.map((p) => (
+    <li data-kind={p.data.kind}>
+      <time class="tnum" datetime={p.data.date} aria-label={fmt(p.data.date)}>{year ? (p.data.date.includes('-') ? fmt(p.data.date).split(' ')[0] : '') : fmt(p.data.date)}</time>
+      <div>
+        <a href={`/news/${p.id}/`} style={`view-transition-name: title-${p.id}`}>{p.data.title}</a>
+        <span class="tag kind">{p.data.kind}</span>
+        <p>{p.data.summary}</p>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .rows { list-style: none; margin: 0; padding: 0; }
+  li[hidden] { display: none; }
+  /* a timeline: the line runs between date and text, one dot per item */
+  li {
+    --line-x: 6.5rem;
+    position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: 2rem;
+    padding: var(--s4) 0;
+  }
+  /* same date column and text edge as the other dated lists */
+  @media (min-width: 40rem) { li { --line-x: calc(var(--date-col) + 0.5rem); grid-template-columns: var(--date-col) minmax(0, 1fr); column-gap: var(--s5); } }
+  /* on phones the date sits above the headline and the line runs along the left edge */
+  @media (max-width: 29.99rem) { li { --line-x: 0.25rem; grid-template-columns: minmax(0, 1fr); row-gap: var(--s1); padding-left: var(--s5); } }
+  li::before { content: ''; position: absolute; top: 0; bottom: 0; left: var(--line-x); width: 1px; background: var(--line); }
+  li::after {
+    content: ''; position: absolute; left: var(--line-x); top: calc(var(--s4) + 0.6rem); width: 9px; height: 9px;
+    translate: -4px 0; border-radius: 50%; border: 1px solid var(--muted); background: var(--bg);
+    transition: background 0.2s ease, border-color 0.2s ease, scale 0.2s ease;
+  }
+  /* a year heading: the year in the date column, a hairline running on from the line */
+  li.year { display: flex; align-items: center; column-gap: 0; padding: var(--s5) 0 var(--s2); }
+  li.year::after { position: static; flex: 1; translate: none; width: auto; height: 1px; border: 0; border-radius: 0; background: linear-gradient(to right, var(--line), transparent); }
+  li.year span { flex: none; width: var(--line-x); font-family: var(--display); font-size: 1.35rem; font-weight: 300; line-height: 1.2; }
+  li.year:hover::after { background: linear-gradient(to right, var(--line), transparent); scale: 1; }
+  @media (max-width: 29.99rem) { li.year { padding-left: 0; } li.year span { width: auto; padding-left: var(--s5); margin-right: var(--s3); } }
+  li:hover::after, li:focus-within::after { background: var(--accent); border-color: var(--accent); scale: 1.3; }
+  time { color: var(--muted); font-size: var(--label); }
+  a { font-weight: 600; text-decoration: none; }
+  /* the whole row is the link */
+  a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  li:hover a, a:focus-visible { color: var(--accent); }
+  /* the link's overlay covers the row, so the focus ring goes around the row */
+  li:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+  a:focus-visible { outline: none; }
+  .kind { margin-left: var(--s2); padding: 0 0.45rem; font-size: 0.78rem; vertical-align: 0.08em; }
+  p { color: var(--muted); font-size: 0.95rem; margin-top: var(--s1); }
+  @media (prefers-reduced-motion: reduce) { li::after { transition: none; } }
+</style>

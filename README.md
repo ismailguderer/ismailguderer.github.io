@@ -57,6 +57,8 @@ For a project repo (`github.com/<username>/cv`), also add `base: '/cv'` in `astr
 | `src/data/squiggle.json` | Hidden word, its DNA, and the current level of each event |
 | `scripts/squiggle-model.mjs` | Generates `squiggle.json` from a word |
 | `src/lib/cv.ts` | Schema (validation) and date helpers |
+| `src/content/news/` | One Markdown file per news item (`date`, `kind`, `title`, `summary`, optional `url`, `group`, `site`, `siteLabel`, `abstract`); the file name is its address |
+| `src/pages/news/` | News Archive and one page per news item |
 | `src/lib/squiggle.ts` | Draws the header trace from `squiggle.json` |
 | `src/components/` | Nav, Hero (trace, name, news), Tracks (timeline), Publications |
 | `src/styles/global.css` | Color, font, and spacing tokens; light, dark, and print styles |
