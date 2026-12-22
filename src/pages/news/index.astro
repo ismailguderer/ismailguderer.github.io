@@ -84,8 +84,9 @@ const groups = [
   .feature[hidden] { display: none; }
   .feature { margin: var(--s8) 0 var(--s5); transition: border-color 0.2s ease; }
   .feature:hover, .feature:focus-within { border-color: var(--accent); }
-  /* the timeline fades out after the oldest item */
-  .list section:last-child :global(li:last-child::before) { bottom: calc(-1 * var(--s4)); background: linear-gradient(var(--line) 30%, transparent); }
+  /* the timeline fades in under the first item and out after the oldest */
+  .list section:first-child :global(li:first-child::before) { mask-image: linear-gradient(transparent, #000 var(--s6)); }
+  .list section:last-child :global(li:last-child::before) { bottom: calc(-1 * var(--s4)); background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 100% var(--fill, 0px), linear-gradient(var(--line) 30%, transparent); }
   .text-block { padding: var(--s4) var(--s5) var(--s5); }
   time { font-size: var(--label); }
   .kind { margin-left: var(--s2); padding: 0 0.45rem; font-size: 0.78rem; vertical-align: 0.1em; }

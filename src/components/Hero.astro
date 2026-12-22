@@ -153,7 +153,9 @@ const pct = (x: number) => `${((x / W) * 100).toFixed(3)}%`;
   /* rows and banner end where the section text ends; the top rule runs past them */
   .news-rows { padding-right: 6%; }
   /* the timeline fades out after the last dot */
-  .news-rows :global(li:last-child::before) { bottom: calc(-1 * var(--s4)); background: linear-gradient(var(--line) 30%, transparent); }
+  /* the line starts on the rule above the list; its blue fades in from grey there */
+  .news-rows :global(li:first-child::before) { top: -1px; background: linear-gradient(transparent, var(--accent) var(--dot)) no-repeat 0 0 / 100% var(--fill, 0px), var(--line); }
+  .news-rows :global(li:last-child::before) { bottom: calc(-1 * var(--s4)); background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 100% var(--fill, 0px), linear-gradient(var(--line) 30%, transparent); }
 
   /* a stack of pages set back in depth; on hover the back pages fan out to the right */
   .archive {

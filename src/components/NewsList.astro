@@ -32,11 +32,11 @@ const { posts, year } = Astro.props;
   @media (min-width: 40rem) { li { --line-x: calc(var(--date-col) + 0.5rem); grid-template-columns: var(--date-col) minmax(0, 1fr); column-gap: var(--s5); } }
   /* on phones the date sits above the headline and the line runs along the left edge */
   @media (max-width: 29.99rem) { li { --line-x: 0.25rem; grid-template-columns: minmax(0, 1fr); row-gap: var(--s1); padding-left: var(--s5); } }
-  li::before { content: ''; position: absolute; top: 0; bottom: 0; left: var(--line-x); width: 1px; background: var(--line); }
+  li::before { content: ''; position: absolute; top: 0; bottom: 0; left: var(--line-x); width: 1px; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 100% var(--fill, 0px), var(--line); }
   li::after {
     content: ''; position: absolute; left: var(--line-x); top: calc(var(--s4) + 0.6rem); width: 9px; height: 9px;
     translate: -4px 0; border-radius: 50%; border: 1px solid var(--muted); background: var(--bg);
-    transition: background 0.2s ease, border-color 0.2s ease, scale 0.2s ease;
+    transition: background 0.1s ease, border-color 0.1s ease, scale 0.1s ease;
   }
   /* a year heading: the year in the date column, a hairline running on from the line */
   li.year { display: flex; align-items: center; column-gap: 0; padding: var(--s5) 0 var(--s2); }
@@ -44,7 +44,11 @@ const { posts, year } = Astro.props;
   li.year span { flex: none; width: var(--line-x); font-family: var(--display); font-size: 1.35rem; font-weight: 300; line-height: 1.2; }
   li.year:hover::after { background: linear-gradient(to right, var(--line), transparent); scale: 1; }
   @media (max-width: 29.99rem) { li.year { padding-left: 0; } li.year span { width: auto; padding-left: var(--s5); margin-right: var(--s3); } }
-  li:hover::after, li:focus-within::after { background: var(--accent); border-color: var(--accent); scale: 1.3; }
+  /* the line above a row lights up with its dot, from the first row down to the dot */
+  li { --dot: calc(var(--s4) + 0.6rem + 4.5px); --fill: 0px; }
+  /* the script drives the line's blue part (--fill) and marks dots the line has passed (on) or stopped at (full) */
+  li:not(.year).on::after { border-color: var(--accent); }
+  li:not(.year).full::after { background: var(--accent); border-color: var(--accent); scale: 1.3; }
   time { color: var(--muted); font-size: var(--label); }
   a { font-weight: 600; text-decoration: none; }
   /* the whole row is the link */
@@ -57,3 +61,77 @@ const { posts, year } = Astro.props;
   p { color: var(--muted); font-size: 0.95rem; margin-top: var(--s1); }
   @media (prefers-reduced-motion: reduce) { li::after { transition: none; } }
 </style>
+
+<script>
+  // one blue front runs down the line to the hovered or focused row, 0.1 s per row, and back up when it leaves
+  const STEP = 0.1;
+  const rows = () => [...document.querySelectorAll<HTMLElement>('.rows li:not([hidden])')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let list: HTMLElement[] = [];
+  let heights: number[] = [];
+  let dots: number[] = [];
+  let cur: HTMLElement | null = null;
+  let front = 0;
+  let target = 0;
+  let base = 0;
+  let last = 0;
+  let raf = 0;
+  const paint = () => {
+    const to = cur ? list.indexOf(cur) : -1;
+    list.forEach((r, i) => {
+      const px = Math.min(Math.max(front - i, 0), 1) * heights[i];
+      if (px > 0) r.style.setProperty('--fill', `${px}px`); else r.style.removeProperty('--fill');
+      const reached = dots[i] > 0 && front >= i + dots[i] / heights[i] - 1e-6;
+      r.classList.toggle('on', reached);
+      r.classList.toggle('full', reached && i === to);
+    });
+  };
+  const tick = (now: number) => {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    const d = dt / STEP;
+    // retracting from below the screen: the part nobody can see goes at once
+    if (front > target) {
+      let low = -1;
+      list.forEach((r, i) => { if (r.getBoundingClientRect().top < innerHeight) low = i; });
+      if (front > low + 1) front = Math.max(low + 1, target);
+    }
+    front = front < target ? Math.min(front + d, target) : Math.max(front - d, target);
+    if (!cur && front <= base) front = target = 0;
+    paint();
+    raf = front === target ? 0 : requestAnimationFrame(tick);
+  };
+  const run = () => {
+    if (reduce.matches) { front = target; if (!cur) front = 0; paint(); return; }
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  };
+  const set = (li: HTMLElement | null) => {
+    if (li === cur) return;
+    if (!list.length || front === 0) {
+      list = rows();
+      heights = list.map((r) => r.offsetHeight);
+      dots = list.map((r) => (r.classList.contains('year') ? 0 : parseFloat(getComputedStyle(r, '::after').top) + 4.5));
+    }
+    cur = li;
+    // rows scrolled out above the screen fill at once, so the line starts at the top of what is visible
+    const seen = list.findIndex((r) => r.getBoundingClientRect().bottom > 0);
+    base = Math.max(seen, 0);
+    const to = li ? list.indexOf(li) : -1;
+    if (li) {
+      target = to + dots[to] / heights[to];
+      if (front < base) front = Math.min(base, target);
+    } else target = base;
+    run();
+  };
+  const rowOf = (e: Event) => (e.target as Element).closest<HTMLElement>('.rows li:not(.year)');
+  // leaving a row for a year heading or the gap between years must not start a retreat: clearing waits a moment
+  let timer = 0;
+  const go = (li: HTMLElement | null) => {
+    clearTimeout(timer);
+    if (li) set(li); else timer = window.setTimeout(() => set(null), 120);
+  };
+  document.addEventListener('mouseover', (e) => go(rowOf(e)));
+  document.addEventListener('mouseout', (e) => { if (!(e as MouseEvent).relatedTarget) go(null); });
+  document.addEventListener('focusin', (e) => go(rowOf(e)));
+  document.addEventListener('focusout', () => go(null));
+</script>
