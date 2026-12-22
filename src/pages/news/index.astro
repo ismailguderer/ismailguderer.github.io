@@ -16,7 +16,7 @@ const groups = [
   { id: 'awards', label: 'Awards & Grants', kinds: ['Award', 'Grant'] },
 ];
 ---
-<News title={`News Archive | ${cv.person.name}`} description={`Papers, talks and other news from ${cv.person.name}.`} items={[{ id: 'y2026', label: 'FLI, 2024–2026' }, { id: 'y2022', label: 'METU, 2013–2024' }]} itemsTitle="Period" filters={groups.map(({ id, label }) => ({ id, label }))}>
+<News title={`News Archive | ${cv.person.name}`} description={`Papers, talks and other news from ${cv.person.name}.`} items={[{ id: 'y2026', until: 'y2024', label: 'FLI, 2024–2026' }, { id: 'y2022', until: `y${years.at(-1)}`, label: 'METU, 2013–2024' }]} itemsTitle="Period" filters={groups.map(({ id, label }) => ({ id, label }))}>
   <header class="head">
     <h1>News</h1>
     <p class="lead">My degrees, positions, papers, talks and awards.</p>

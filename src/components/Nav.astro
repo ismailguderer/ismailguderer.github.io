@@ -7,7 +7,7 @@ const { person } = cv;
 // `back` marks a subpage: no portrait or print button, and the name links to it
 // `up` replaces the project link with a link one level higher; `pages` lists sibling pages
 interface Link { href: string; label: string; current?: boolean; }
-interface Props { items?: { id: string; label: string }[]; filters?: { id: string; label: string }[]; itemsTitle?: string; back?: string; up?: Link; pages?: Link[]; }
+interface Props { items?: { id: string; label: string; until?: string }[]; filters?: { id: string; label: string }[]; itemsTitle?: string; back?: string; up?: Link; pages?: Link[]; }
 const { items = sections, filters, itemsTitle, back, up, pages = [] } = Astro.props;
 const top = back ?? '#top';
 // listed under the name on subpages
@@ -43,7 +43,7 @@ const projects = [{ path: 'bio-assist/', name: 'BIO-ASSIST' }];
       {itemsTitle && <p class="filters-title small muted" aria-hidden="true">{itemsTitle}</p>}
       <ul class="nav-list">
         {items.map((s) => (
-          <li><a href={`#${s.id}`} data-nav={s.id}>{s.label}</a></li>
+          <li><a href={`#${s.id}`} data-nav={s.id} data-until={s.until}>{s.label}</a></li>
         ))}
         {pages.map((p) => (
           <li><a href={p.href} aria-current={p.current ? 'true' : undefined}>{p.label}</a></li>
@@ -216,13 +216,15 @@ const projects = [{ path: 'bio-assist/', name: 'BIO-ASSIST' }];
   const links = new Map<string, HTMLAnchorElement>();
   document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) => links.set(a.dataset.nav!, a));
   const visible = new Set<string>();
+  // a link with data-until covers every section from its target down to that one
+  const owned = new Map<string, string[]>();
   // current = first section in the reading band; at the end of the page, the clicked one if on screen, else the last
   let picked = '';
   const mark = () => {
     const ids = [...links.keys()];
     const end = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     const onScreen = (document.getElementById(picked)?.getBoundingClientRect().top ?? -1) >= 0;
-    const current = end ? (onScreen ? picked : ids.at(-1)) : ids.find((id) => visible.has(id));
+    const current = end ? (onScreen ? picked : ids.at(-1)) : ids.find((id) => owned.get(id)?.some((x) => visible.has(x)));
     links.forEach((a, id) => a.setAttribute('aria-current', String(id === current)));
   };
   const io = new IntersectionObserver(
@@ -234,7 +236,9 @@ const projects = [{ path: 'bio-assist/', name: 'BIO-ASSIST' }];
   );
   links.forEach((a, id) => {
     const el = document.getElementById(id);
-    if (el) io.observe(el);
+    const span: string[] = [];
+    for (let x = el; x; x = a.dataset.until && x.id !== a.dataset.until ? x.nextElementSibling : null) { span.push(x.id); io.observe(x); }
+    owned.set(id, span);
     a.addEventListener('click', () => { picked = id; requestAnimationFrame(mark); });
   });
   addEventListener('scroll', mark, { passive: true });
