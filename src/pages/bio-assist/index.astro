@@ -14,19 +14,19 @@ const sub = [...'Wet Lab Toolkit'];
     <p class="install-hint" role="status" data-install-ios hidden>To install: tap Share, then Add to Home Screen.</p>
     <h1 class="brand">
       <img src="/bio-assist/icon-192.png" width="88" height="88" alt="" />
-      <span class="wm">BIO-ASSIST<span class="wm-sub" aria-label="Wet Lab Toolkit">{sub.map((c) => <span aria-hidden="true" class={c === ' ' ? 'sp' : undefined}>{c === ' ' ? '' : c}</span>)}</span></span>
+      <span class="wm">BIO-ASSIST<span class="wm-sub" aria-hidden="true">{sub.map((c) => <span aria-hidden="true" class={c === ' ' ? 'sp' : undefined}>{c === ' ' ? '' : c}</span>)}</span><span class="sr-only"> Wet Lab Toolkit</span></span>
     </h1>
-    <p class="lead">Calculators for everyday bench work.<br /><span class="muted">Works offline; your entries stay on your device.</span></p>
+    <p class="lead">Calculators for everyday bench work.<span class="muted">Works offline; your entries stay on your device.</span></p>
   </div>
 
   <div class="finder">
     <label class="sr" for="tool-search">Find a tool</label>
-    <input id="tool-search" type="search" autocomplete="off" placeholder="Find a tool: primer, dilution, gel, qPCR, oligo…" aria-describedby="search-hint" />
+    <input id="tool-search" type="search" autocomplete="off" placeholder="Find a tool: primer, gel, qPCR…" aria-describedby="search-hint" />
     <p id="search-hint" class="hint muted small">Press / to search, Enter to open the first match.</p>
     <p class="recent" data-recent hidden><span class="rl">Recently used</span></p>
     <div class="chips" role="group" aria-label="Filter by category">
-      <button class="chip-btn" type="button" data-cat="" aria-pressed="true">All</button>
-      {GROUPS.map((g) => <button class="chip-btn" type="button" data-cat={g} aria-pressed="false">{g}</button>)}
+      <button class="chip" type="button" data-cat="" aria-pressed="true">All</button>
+      {GROUPS.map((g) => <button class="chip" type="button" data-cat={g} aria-pressed="false">{g}</button>)}
     </div>
     <div class="saved muted small">
       <button class="wipe" type="button" data-wipe hidden>
@@ -45,7 +45,7 @@ const sub = [...'Wet Lab Toolkit'];
           <div class="gh-art"><CategoryBanner group={g} end /></div>
           <div class="gh">
             <h2>{g}</h2>
-            <span class="cnt">{tools.length} {tools.length === 1 ? 'tool' : 'tools'}</span>
+            <span class="cnt" data-cnt>{tools.length} {tools.length === 1 ? 'tool' : 'tools'}</span>
           </div>
           <div class="rule" aria-hidden="true"></div>
         </div>
@@ -99,6 +99,11 @@ const sub = [...'Wet Lab Toolkit'];
     items.forEach((li) => { li.hidden = !!q && !li.dataset.search!.includes(q); });
     groups.forEach((g) => { g.hidden = (!!cat && g.dataset.cat !== cat) || !g.querySelector('[data-tool]:not([hidden])'); });
     empty.hidden = groups.some((g) => !g.hidden);
+    // each heading counts the tools it shows
+    groups.forEach((g) => {
+      const n = g.querySelectorAll('[data-tool]:not([hidden])').length;
+      g.querySelector('[data-cnt]')!.textContent = `${n} ${n === 1 ? 'tool' : 'tools'}`;
+    });
   };
   chips.forEach((b) => b.addEventListener('click', () => {
     cat = b.dataset.cat ?? '';
@@ -136,13 +141,13 @@ const sub = [...'Wet Lab Toolkit'];
   const savedKeys = () => {
     try { return Object.keys(localStorage).filter((k) => k.startsWith('ba:') || k === 'ba-recent'); } catch { return []; }
   };
-  // the button shows only while tool entries are saved
-  const showWipe = () => { wipe.hidden = !savedKeys().some((k) => k.startsWith('ba:')); };
+  // the button shows while anything is saved: entries or the recent list
+  const showWipe = () => { wipe.hidden = savedKeys().length === 0; };
   showWipe();
   window.addEventListener('pageshow', showWipe);
   window.addEventListener('storage', showWipe);
   wipe.addEventListener('click', () => {
-    if (!confirm('Delete the values, sequences, templates and rotors saved in this browser? This cannot be undone.')) return;
+    if (!confirm('Delete the values, sequences, templates, rotors and recent tools saved in this browser? This cannot be undone.')) return;
     savedKeys().forEach((k) => localStorage.removeItem(k));
     document.querySelector<HTMLElement>('[data-recent]')!.hidden = true;
     showWipe();
@@ -162,7 +167,7 @@ const sub = [...'Wet Lab Toolkit'];
   }
   .wm-sub .sp { width: 0.3em; }
   .lead { margin-top: var(--s4); font-size: 1.15rem; max-width: 40rem; }
-  .lead .muted { font-size: 0.95rem; }
+  .lead .muted { display: block; margin-top: var(--s1); font-size: 0.95rem; line-height: 1.5; }
   .install-hint { margin-bottom: var(--s5); padding: var(--s3) var(--s4); border: 1px solid var(--accent); border-radius: var(--r); background: var(--accent-soft); font-weight: 500; }
   /* quiet text action in the top bar, next to the theme switch */
   .install-link {
@@ -186,14 +191,7 @@ const sub = [...'Wet Lab Toolkit'];
   .rl { margin-right: var(--s1); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
   .recent a { padding: 0.25rem 0.75rem; border: 1px solid var(--line); border-radius: 999px; font-size: 0.9rem; color: var(--ink); }
   .recent a:hover { text-decoration: none; border-color: var(--accent); color: var(--accent); }
-  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
-  .chip-btn {
-    min-height: 36px; padding: 0 var(--s3); font: inherit; font-size: 0.875rem; cursor: pointer;
-    color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px;
-  }
-  @media (pointer: coarse) { .chip-btn { min-height: 44px; } }
-  .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .chip-btn[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chips { margin: var(--s4) 0 0; }
   /* a quiet text action in the gap below the category pills; takes no height */
   .saved { display: flex; justify-content: flex-start; align-items: flex-start; height: 0; margin-top: var(--s3); }
   .saved span { line-height: 32px; }

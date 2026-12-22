@@ -51,7 +51,7 @@ const pct = (x: number) => `${((x / W) * 100).toFixed(3)}%`;
 
   <a class="app" href="/bio-assist/">
     <img src="/bio-assist/icon-192.png" width="44" height="44" alt="" />
-    <span class="app-text">BIO-ASSIST<span class="app-sub" aria-label="Wet Lab Toolkit">{[...'Wet Lab Toolkit'].map((c) => <span aria-hidden="true" class={c === ' ' ? 'sp' : undefined}>{c === ' ' ? '' : c}</span>)}</span></span>
+    <span class="app-text">BIO-ASSIST<span class="app-sub" aria-hidden="true">{[...'Wet Lab Toolkit'].map((c) => <span aria-hidden="true" class={c === ' ' ? 'sp' : undefined}>{c === ' ' ? '' : c}</span>)}</span><span class="sr-only"> Wet Lab Toolkit</span></span>
     <span class="app-go" aria-hidden="true">→</span>
   </a>
 
@@ -184,7 +184,7 @@ const pct = (x: number) => `${((x / W) * 100).toFixed(3)}%`;
   .archive-signal .lit { stroke: var(--trace); clip-path: inset(0 100% 0 0); transition: clip-path 0.7s ease-in-out; }
   .archive:hover .lit, .archive:focus-visible .lit { clip-path: inset(0 0 0 0); }
   @media (prefers-reduced-motion: reduce) {
-    .sheet, .lit { transition: none; }
+    .sheet, .archive-signal .lit { transition: none; }
   }
 
   @media print {

@@ -24,7 +24,9 @@ const home = import.meta.env.BASE_URL;
 <style>
   .news-main { padding-top: var(--s6); }
   .foot { max-width: var(--measure); margin-top: var(--s8); padding-top: var(--s4); border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
+  .foot p { text-align: right; text-wrap: balance; }
   .foot a { display: inline-flex; align-items: center; min-height: 1.5rem; }
+  @media print { .foot { display: none; } }
   /* same text width as the front page: the measure, less its 6% inset */
   .news-main > :global(:not(.foot)) { width: 94%; max-width: calc(var(--measure) * 0.94); }
 </style>

@@ -5,7 +5,7 @@ import { fmt } from '../lib/cv';
 interface Props { posts: CollectionEntry<'news'>[]; year?: string; }
 const { posts, year } = Astro.props;
 ---
-<ul class="rows">
+<ul class="rows" data-news-rows>
   {year && <li class="year" aria-hidden="true"><span class="tnum">{year}</span></li>}
   {posts.map((p) => (
     <li data-kind={p.data.kind}>
@@ -40,7 +40,7 @@ const { posts, year } = Astro.props;
   }
   /* a year heading: the year in the date column, a hairline running on from the line */
   li.year { display: flex; align-items: center; column-gap: 0; padding: var(--s5) 0 var(--s2); }
-  li.year::after { position: static; flex: 1; translate: none; width: auto; height: 1px; border: 0; border-radius: 0; background: linear-gradient(to right, var(--line), transparent); }
+  li.year::after { position: static; flex: 1; translate: none; width: auto; height: 1px; margin-left: 1px; border: 0; border-radius: 0; background: linear-gradient(to right, var(--line), transparent); }
   li.year span { flex: none; width: var(--line-x); font-family: var(--display); font-size: 1.35rem; font-weight: 300; line-height: 1.2; }
   li.year:hover::after { background: linear-gradient(to right, var(--line), transparent); scale: 1; }
   @media (max-width: 29.99rem) { li.year { padding-left: 0; } li.year span { width: auto; padding-left: var(--s5); margin-right: var(--s3); } }
@@ -65,7 +65,7 @@ const { posts, year } = Astro.props;
 <script>
   // one blue front runs down the line to the hovered or focused row, 0.1 s per row, and back up when it leaves
   const STEP = 0.1;
-  const rows = () => [...document.querySelectorAll<HTMLElement>('.rows li:not([hidden])')];
+  const rows = () => [...document.querySelectorAll<HTMLElement>('[data-news-rows] > li:not([hidden])')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let list: HTMLElement[] = [];
   let heights: number[] = [];
@@ -123,7 +123,7 @@ const { posts, year } = Astro.props;
     } else target = base;
     run();
   };
-  const rowOf = (e: Event) => (e.target as Element).closest<HTMLElement>('.rows li:not(.year)');
+  const rowOf = (e: Event) => (e.target as Element).closest<HTMLElement>('[data-news-rows] > li:not(.year)');
   // leaving a row for a year heading or the gap between years must not start a retreat: clearing waits a moment
   let timer = 0;
   const go = (li: HTMLElement | null) => {

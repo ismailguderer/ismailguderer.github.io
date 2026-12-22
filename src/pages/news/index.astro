@@ -43,6 +43,10 @@ const groups = [
 </News>
 
 <script define:vars={{ groups }}>
+  // coming back from a post, the saved scroll position is restored at once instead of gliding down from the top
+  const root = document.documentElement;
+  root.style.scrollBehavior = 'auto';
+  addEventListener('load', () => setTimeout(() => { root.style.scrollBehavior = ''; }, 300));
   // the type filter hides rows in place: no storage, cookies or address changes
   const panel = document.querySelector('[data-filters]');
   if (panel) {
@@ -67,6 +71,9 @@ const groups = [
         const section = y.closest('section');
         const feature = section && section.querySelector('.feature');
         y.hidden = !(any || (feature && !feature.hidden));
+        // the year's hidden heading follows its marker
+        const heading = section && section.querySelector('h2.sr');
+        if (heading) heading.hidden = y.hidden;
       });
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === id)));
       count.textContent = kinds.length ? `${shown} of ${items.length} posts` : '';

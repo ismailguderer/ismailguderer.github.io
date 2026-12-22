@@ -30,7 +30,7 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
     {brand && (
       <a class="brand-name" href="/bio-assist/">
         <img src="/bio-assist/icon-192.png" width="48" height="48" alt="" />
-        <span>BIO-ASSIST<span class="brand-sub" aria-label="Wet Lab Toolkit">{[...'Wet Lab Toolkit'].map((c) => <span aria-hidden="true" class={c === ' ' ? 'sp' : undefined}>{c === ' ' ? '' : c}</span>)}</span></span>
+        <span>BIO-ASSIST<span class="brand-sub" aria-hidden="true">{[...'Wet Lab Toolkit'].map((c) => <span aria-hidden="true" class={c === ' ' ? 'sp' : undefined}>{c === ' ' ? '' : c}</span>)}</span><span class="sr-only"> Wet Lab Toolkit</span></span>
       </a>
     )}
     <div class="tools-body">
@@ -111,6 +111,8 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
 </script>
 
 <style is:global>
+  /* on paper only the tool itself */
+  @media print { .tools-top, .side, .tools-foot { display: none !important; } }
   .tools-page {
     /* aliases .ba does not redefine, so the mapping below never references itself */
     --site-accent: var(--accent);
@@ -190,9 +192,13 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
   .tools-main { padding: 0 0 var(--s7); min-width: 0; }
   .side { margin-bottom: var(--s4); }
   .side-details > summary {
-    min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600;
+    min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 600;
     padding: 0 var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
   }
+  /* a chevron shows that the bar opens the tool list */
+  .side-details > summary::after { content: ''; width: 0.45em; height: 0.45em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform 0.15s; }
+  .side-details[open] > summary::after { transform: rotate(-135deg); }
+  @media (prefers-reduced-motion: reduce) { .side-details > summary::after { transition: none; } }
   .side nav { margin-top: var(--s3); }
   .grp summary {
     display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin-top: var(--s2); padding: 0 var(--s3);
@@ -204,12 +210,13 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
   .grp summary::-webkit-details-marker { display: none; }
   .grp summary::after { content: ''; width: 0.4em; height: 0.4em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-right: 0.2em; transition: transform 0.15s; position: relative; z-index: 1; }
   .grp[open] summary::after { transform: rotate(-135deg); }
-  .grp summary:hover, .grp[data-current] summary { color: var(--accent); }
+  /* accent text on the darker side panel needs a deeper tone to stay readable */
+  .grp summary:hover, .grp[data-current] summary { color: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
   .side a {
     display: flex; align-items: center; min-height: 36px; padding: 0 var(--s3);
     border-left: 2px solid transparent; border-radius: 0 var(--r) var(--r) 0; font-size: 0.9rem; color: var(--ink);
   }
-  .side a:hover { text-decoration: none; background: var(--accent-soft); color: var(--accent); }
+  .side a:hover { text-decoration: none; background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
   .side a[aria-current='page'] { border-left-color: var(--accent); background: var(--accent-soft); color: color-mix(in srgb, var(--accent) 70%, var(--ink)); font-weight: 600; }
   @media (min-width: 64rem) {
     /* brand over the menu column; the content starts at the very top beside both */
@@ -240,5 +247,6 @@ const app = { name: 'BIO-ASSIST', manifest: '/bio-assist/manifest.webmanifest', 
     display: flex; justify-content: flex-end;
     padding: var(--s4) 0 var(--s6); border-top: 1px solid var(--line);
   }
+  .tools-foot p { text-align: right; text-wrap: balance; }
   .tools-foot :global(a) { display: inline-flex; align-items: center; min-height: 1.5rem; }
 </style>

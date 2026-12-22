@@ -61,9 +61,12 @@ const links = [
   const cameFromArchive = (() => {
     try { const r = new URL(document.referrer); return r.origin === location.origin && r.pathname === '/news/'; } catch { return false; }
   })();
+  // a jump within the post (skip link) adds a history entry, so stepping back would stay on the post
+  let jumped = !!location.hash;
+  addEventListener('hashchange', () => { jumped = true; });
   if (cameFromArchive && history.length > 1) {
     document.addEventListener('click', (e) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (jumped || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element).closest<HTMLAnchorElement>('a[href="/news/"]');
       if (!a || a.target === '_blank') return;
       e.preventDefault();
@@ -102,10 +105,14 @@ const links = [
   .source span:first-child { display: grid; }
   .source .muted { font-size: 0.8rem; }
   .source:hover { border-color: var(--accent); text-decoration: none; }
-  .body, .abstract { overflow-wrap: break-word; hyphens: auto; }
+  .body, .abstract { overflow-wrap: break-word; }
+  /* words break only where the text is justified */
+  @media (min-width: 40rem) { .body, .abstract { hyphens: auto; } }
   .more { display: grid; gap: var(--s4); margin-top: var(--s8); }
   @media (min-width: 40rem) { .more { grid-template-columns: 1fr 1fr; } .newer { grid-column: 2; grid-row: 1; text-align: right; } .older { grid-row: 1; } }
-  .more a { display: grid; gap: var(--s1); padding: var(--s4); border: 1px solid var(--line); border-radius: 14px; }
+  .more a { display: grid; align-content: start; gap: var(--s1); padding: var(--s4); border: 1px solid var(--line); border-radius: 14px; }
   .more a:hover { border-color: var(--accent); text-decoration: none; }
+  /* the way back and the neighbouring posts are no use on paper */
+  @media print { .up, .more { display: none; } }
   .more .muted { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; }
 </style>
