@@ -72,6 +72,11 @@ for (let y = Math.ceil(axisFrom); y <= Math.floor(axisTo); y += 1) if (y % step 
   .notes { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.15rem var(--s4); margin: var(--s3) 0 0; font-size: 0.95rem; }
   .notes dt { font-size: var(--label); }
   .notes dd { margin: 0; }
+  /* on phones the label sits above its value, so long titles get the full width */
+  @media (max-width: 29.99rem) {
+    .notes { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .notes dd + dt { margin-top: var(--s2); }
+  }
   .points { margin-top: var(--s3); display: grid; gap: var(--s1); }
   .points li { position: relative; padding-left: 1.1rem; }
   .points li::before { content: ''; position: absolute; left: 0; top: 0.78em; width: 0.5rem; height: 1px; background: var(--muted); }

@@ -231,7 +231,7 @@ const byDate = <T extends { date?: string; year?: string; start?: string }>(arr:
   .foot a { display: inline-flex; align-items: center; min-height: 1.5rem; }
   @media print {
     .interests li:not(:last-child)::after { content: ','; }
-    .skills dd span:not(:last-child)::after { content: ','; }
+    .skills dd > .tag:not(:last-child)::after { content: ','; }
     .foot { display: none; }
   }
 </style>

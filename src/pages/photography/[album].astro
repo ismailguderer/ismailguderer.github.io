@@ -110,7 +110,7 @@ const home = import.meta.env.BASE_URL;
     [slides, glows].forEach((list) => list.forEach((el, n) => el.classList.toggle('on', n === i)));
     titleLine.textContent = li.dataset.title!;
     metaLine.textContent = li.dataset.meta!;
-    captionBox.animate([{ opacity: 0 }, { opacity: 1 }], 500);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) captionBox.animate([{ opacity: 0 }, { opacity: 1 }], 500);
     // the left year list shows on the first photo, the right one on the last
     document.querySelector('.years.left')?.classList.toggle('shown', at === 0);
     document.querySelector('.years.right')?.classList.toggle('shown', at > 0 && at === set.length - 1);
@@ -267,5 +267,5 @@ const home = import.meta.env.BASE_URL;
     .stepper, .stepper button { height: 2rem; }
     .years { top: 60%; }
   }
-  @media (prefers-reduced-motion: reduce) { .photo-rail { scroll-behavior: auto; } .photo-rail li { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .photo-rail { scroll-behavior: auto; } .photo-rail li { transition: none; } .years, .years button::after, .ticks button::before { transition: none; } }
 </style>

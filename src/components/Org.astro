@@ -5,3 +5,10 @@ interface Props { text: string }
 const parts = orgParts(Astro.props.text);
 ---
 {parts.map((p) => (p.url ? <a href={p.url} target="_blank" rel="noopener">{p.t}</a> : p.t))}
+
+<style>
+  /* without hover, a light underline shows which names are links */
+  @media screen and (hover: none) {
+    a { text-decoration: underline; text-decoration-color: var(--muted); }
+  }
+</style>

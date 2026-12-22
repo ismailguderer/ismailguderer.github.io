@@ -189,14 +189,24 @@ const projects = [{ path: 'bio-assist/', name: 'BIO-ASSIST' }];
   // mobile menu
   const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
   const rail = document.getElementById('rail');
+  const main = document.getElementById('main');
+  const wide = matchMedia('(min-width: 64rem)');
   const setOpen = (open: boolean) => {
     rail?.classList.toggle('open', open);
+    // the page behind the open menu cannot be tabbed into
+    main?.toggleAttribute('inert', open);
     btn?.setAttribute('aria-expanded', String(open));
     if (btn) btn.textContent = open ? 'Close' : 'Menu';
   };
   btn?.addEventListener('click', () => setOpen(!rail?.classList.contains('open')));
   rail?.querySelectorAll('a, [data-filter]').forEach((a) => a.addEventListener('click', () => setOpen(false)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !rail?.classList.contains('open')) return;
+    const inside = rail.contains(document.activeElement);
+    setOpen(false);
+    if (inside) btn?.focus();
+  });
+  wide.addEventListener('change', () => { if (wide.matches) setOpen(false); });
 
   bindThemeToggle();
 

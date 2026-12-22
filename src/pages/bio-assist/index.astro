@@ -191,6 +191,7 @@ const sub = [...'Wet Lab Toolkit'];
     min-height: 36px; padding: 0 var(--s3); font: inherit; font-size: 0.875rem; cursor: pointer;
     color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px;
   }
+  @media (pointer: coarse) { .chip-btn { min-height: 44px; } }
   .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
   .chip-btn[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   /* a quiet text action in the gap below the category pills; takes no height */
