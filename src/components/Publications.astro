@@ -1,11 +1,11 @@
 ---
 import { cv } from '../lib/cv';
+import { doiOf, storiesByDoi } from '../lib/papers';
 const { publications, person } = cv;
 const pubs = [...publications].sort((a, b) => b.year.localeCompare(a.year));
 const tags = [...new Set(pubs.flatMap((p) => p.tags))].sort();
 const years = [...new Set(pubs.map((p) => p.year.slice(0, 4)))];
-const doiOf = (p: { doi?: string | null; url?: string | null }) =>
-  p.doi ?? (p.url?.match(/doi\.org\/(10\..+)$/i)?.[1] ?? null);
+const stories = await storiesByDoi();
 ---
 {pubs.length === 0 ? (
   <p class="muted">Publications will appear here.</p>
@@ -37,7 +37,12 @@ const doiOf = (p: { doi?: string | null; url?: string | null }) =>
               <p class="venue small muted">
                 <em>{p.venue}</em><span class="tag status">{p.status ?? 'Article'}</span>
               </p>
-              {doiOf(p) && <p class="doi tnum"><a href={p.url ?? `https://doi.org/${doiOf(p)}`} target="_blank" rel="noopener">DOI {doiOf(p)}</a></p>}
+              {doiOf(p) && (
+                <p class="doi tnum">
+                  <a href={p.url ?? `https://doi.org/${doiOf(p)}`} target="_blank" rel="noopener">DOI {doiOf(p)}</a>
+                  {stories.get(doiOf(p)!.toLowerCase()) && <a class="story" href={`/news/${stories.get(doiOf(p)!.toLowerCase())!.id}/`} aria-label={`Read more about ${p.title}`}>Read more <span aria-hidden="true">→</span></a>}
+                </p>
+              )}
             </li>
           ))}
         </ol>
@@ -59,6 +64,11 @@ const doiOf = (p: { doi?: string | null; url?: string | null }) =>
   .authors { margin-top: 0.2rem; color: var(--muted); }
   .authors strong { color: var(--ink); font-weight: 600; }
   .venue { margin-top: 0.1rem; }
+  /* the story link shares the DOI line, set off by a hairline */
+  .doi { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s3); }
+  .doi .story { padding-left: var(--s3); border-left: 1px solid var(--line); color: var(--accent); text-decoration: none; }
+  .doi .story:hover { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: var(--link-weight); }
+  @media print { .doi .story { display: none; } }
   .doi { margin-top: 0.1rem; font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
   .status { margin-left: var(--s2); padding: 0 0.45rem; font-size: 0.78rem; font-style: normal; }
   .pub[hidden], .year[hidden] { display: none; }

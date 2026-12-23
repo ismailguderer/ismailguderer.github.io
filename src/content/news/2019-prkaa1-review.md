@@ -3,6 +3,7 @@ date: "2019-06"
 kind: Review
 title: "Review on PRKAA1 (AMPK α1)"
 summary: "Our review on PRKAA1 was published in the Atlas of Genetics and Cytogenetics in Oncology and Haematology."
+doi: "10.4267/2042/70205"
 url: "https://atlasgeneticsoncology.org/gene/43428/prkaa1-(protein-kinase-amp-activated-catalytic-subunit-alpha-1)"
 ---
 

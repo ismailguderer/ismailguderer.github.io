@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import News from '../../layouts/News.astro';
 import { cv, fmt } from '../../lib/cv';
 import { getNews } from '../../lib/news';
+import { paperAt, doiOf, citation, bibtex, ris } from '../../lib/papers';
 
 export async function getStaticPaths() {
   const posts = await getNews();
@@ -22,6 +23,9 @@ const links = [
   group && { href: group, label: 'Lab announcement' },
   site && { href: site, label: siteLabel ?? 'Visit the website' },
 ].filter((l) => !!l);
+// a post about a paper ends with how to cite it
+const paper = paperAt(post.data);
+const ref = paper && citation(paper);
 ---
 <News title={`${title} | ${cv.person.name}`} description={summary} ogType="article" up={{ href: '/news/', label: 'News Archive' }} pages={nearby.map((p) => ({ href: `/news/${p.id}/`, label: p.data.title, current: p.id === post.id }))}>
   <p class="up small"><a href="/news/">← News Archive</a></p>
@@ -48,6 +52,22 @@ const links = [
       </ul>
     )}
     <div class="body"><Content /></div>
+    {ref && (
+      <aside class="cite" aria-labelledby="cite-label" data-cite>
+        <h2 id="cite-label">Cite this paper</h2>
+        <p data-view="text">{ref.authors} ({ref.year}). {ref.title}. <em>{ref.venue}</em>.</p>
+        <pre data-view="bibtex" hidden>{bibtex(paper)}</pre>
+        <pre data-view="ris" hidden>{ris(paper)}</pre>
+        <div class="actions no-print">
+          <button type="button" class="chip" data-show="text" aria-pressed="true">Text</button>
+          <button type="button" class="chip" data-show="bibtex" aria-pressed="false">BibTeX</button>
+          <button type="button" class="chip" data-show="ris" aria-pressed="false">RIS</button>
+          <button type="button" class="chip" data-copy>Copy</button>
+          <span class="sr-only" role="status" data-status></span>
+          <a class="doi tnum" href={`https://doi.org/${doiOf(paper)}`} target="_blank" rel="noopener">doi.org/{doiOf(paper)}<span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
+      </aside>
+    )}
   </article>
 
   <nav class="more" aria-label="More news">
@@ -55,6 +75,28 @@ const links = [
     {newer && <a class="newer" href={`/news/${newer.id}/`}><span class="muted">Newer →</span>{newer.data.title}</a>}
   </nav>
 </News>
+
+<script>
+  // Text, BibTeX and RIS switch the format shown; Copy takes what is showing
+  const cite = document.querySelector<HTMLElement>('[data-cite]');
+  if (cite) {
+    const views = cite.querySelectorAll<HTMLElement>('[data-view]');
+    const shown = () => [...views].find((v) => !v.hidden)!;
+    const buttons = cite.querySelectorAll<HTMLButtonElement>('[data-show]');
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      buttons.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      views.forEach((v) => { v.hidden = v.dataset.view !== b.dataset.show; });
+    }));
+    const copy = cite.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const status = cite.querySelector<HTMLElement>('[data-status]')!;
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(shown().textContent ?? ''); } catch { return; }
+      copy.textContent = 'Copied';
+      status.textContent = 'Copied to the clipboard';
+      setTimeout(() => { copy.textContent = 'Copy'; status.textContent = ''; }, 1600);
+    });
+  }
+</script>
 
 <script>
   // coming from the archive, the links back to it step back in history so the browser restores the scroll position
@@ -108,6 +150,17 @@ const links = [
   .body, .abstract { overflow-wrap: break-word; }
   /* words break only where the text is justified */
   @media (min-width: 40rem) { .body, .abstract { hyphens: auto; } }
+  .cite { margin-top: var(--s7); padding: var(--s4) var(--s5); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .cite h2 { margin: 0 0 var(--s2); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .cite p { margin: 0; font-size: 0.95rem; line-height: 1.6; overflow-wrap: anywhere; }
+  .cite pre { margin: 0; font: 0.8rem/1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cite [hidden] { display: none; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s3); }
+  /* a dashed outline sets the Copy action apart from the three formats */
+  .actions [data-copy] { border-style: dashed; }
+  .actions .doi { font-size: 0.85rem; color: var(--muted); text-decoration: underline; text-decoration-color: var(--link-line); text-decoration-thickness: var(--link-weight); }
+  .actions .doi:hover { text-decoration-color: currentColor; }
+  @media (min-width: 40rem) { .actions .doi { margin-left: var(--s2); } }
   .more { display: grid; gap: var(--s4); margin-top: var(--s8); }
   @media (min-width: 40rem) { .more { grid-template-columns: 1fr 1fr; } .newer { grid-column: 2; grid-row: 1; text-align: right; } .older { grid-row: 1; } }
   .more a { display: grid; align-content: start; gap: var(--s1); padding: var(--s4); border: 1px solid var(--line); border-radius: 14px; }
