@@ -9,6 +9,7 @@ const parts = orgParts(Astro.props.text);
 <style>
   /* without hover, a light underline shows which names are links */
   @media screen and (hover: none) {
-    a { text-decoration: underline; text-decoration-color: var(--muted); }
+    a { text-decoration: underline; text-decoration-color: var(--link-line); text-decoration-thickness: var(--link-weight); }
+    a:hover { text-decoration-color: currentColor; }
   }
 </style>

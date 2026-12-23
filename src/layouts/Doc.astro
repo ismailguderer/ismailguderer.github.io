@@ -34,7 +34,7 @@ const home = import.meta.env.BASE_URL;
   .numbered { counter-reset: sec; }
   .numbered :global(section h2) { counter-increment: sec; }
   .numbered :global(section h2)::before { content: counter(sec) '.'; margin-right: 0.6em; color: var(--accent); font-variant-numeric: tabular-nums; }
-  .doc :global(section a) { text-decoration: underline; text-decoration-color: var(--muted); }
+  .doc :global(section a) { text-decoration: underline; text-decoration-color: var(--link-line); text-decoration-thickness: var(--link-weight); }
   .doc :global(section a:hover) { text-decoration-color: currentColor; }
   .foot { max-width: var(--measure); margin-top: var(--s8); padding-top: var(--s4); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s5); }
   .foot > :global(:last-child) { margin-left: auto; }

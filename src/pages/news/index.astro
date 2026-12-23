@@ -1,11 +1,11 @@
 ---
 import News from '../../layouts/News.astro';
 import NewsList from '../../components/NewsList.astro';
+import ArchiveGel from '../../components/ArchiveGel.astro';
 import { cv, fmt } from '../../lib/cv';
 import { getNews } from '../../lib/news';
 
 const posts = await getNews();
-const [latest, ...rest] = posts;
 const years = [...new Set(posts.map((p) => p.data.date.slice(0, 4)))];
 // filter groups for the side menu: the first shows everything
 const groups = [
@@ -22,21 +22,13 @@ const groups = [
     <p class="lead">My degrees, positions, papers, talks and awards.</p>
   </header>
 
+  <ArchiveGel posts={posts} />
+
   <div class="list">
     {years.map((year, i) => (
       <section id={`y${year}`}>
         <h2 class="sr">{year}</h2>
-        {i === 0 && (
-          <article class="feature glow-panel" data-kind={latest.data.kind}>
-            <div class="text-block">
-              <time class="muted tnum" datetime={latest.data.date}>{fmt(latest.data.date)}</time>
-              <span class="tag kind">{latest.data.kind}</span>
-              <h2><a href={`/news/${latest.id}/`} style={`view-transition-name: title-${latest.id}`}>{latest.data.title}</a></h2>
-              <p class="muted">{latest.data.summary}</p>
-            </div>
-          </article>
-        )}
-        <NewsList year={year} posts={rest.filter((p) => p.data.date.startsWith(year))} />
+        <NewsList year={year} posts={posts.filter((p) => p.data.date.startsWith(year))} top={i === 0} />
       </section>
     ))}
   </div>
@@ -53,8 +45,9 @@ const groups = [
     panel.hidden = false;
     const buttons = panel.querySelectorAll('[data-filter]');
     const count = panel.querySelector('[data-filter-count]');
-    const items = [...document.querySelectorAll('.list li[data-kind], .list .feature')];
+    const items = [...document.querySelectorAll('.list li[data-kind]')];
     const years = [...document.querySelectorAll('.list li.year')];
+    const gelLinks = [...document.querySelectorAll('[data-gel] .band-link')];
     const apply = (id) => {
       const kinds = groups.find((g) => g.id === id).kinds;
       let shown = 0;
@@ -63,17 +56,26 @@ const groups = [
         el.hidden = !on;
         if (on) shown += 1;
       });
+      // the first visible row becomes the card
+      const first = items.find((el) => !el.hidden);
+      items.forEach((el) => {
+        el.classList.toggle('top', el === first);
+        el.lastElementChild.classList.toggle('glow-panel', el === first);
+      });
       years.forEach((y) => {
         let next = y.nextElementSibling;
         let any = false;
         while (next && !next.classList.contains('year')) { if (!next.hidden) any = true; next = next.nextElementSibling; }
-        // the feature card sits above the first year marker's list
         const section = y.closest('section');
-        const feature = section && section.querySelector('.feature');
-        y.hidden = !(any || (feature && !feature.hidden));
+        y.hidden = !any;
         // the year's hidden heading follows its marker
         const heading = section && section.querySelector('h2.sr');
         if (heading) heading.hidden = y.hidden;
+      });
+      gelLinks.forEach((a) => {
+        const on = !kinds.length || kinds.includes(a.dataset.kind);
+        a.classList.toggle('lit', on && kinds.length > 0);
+        a.classList.toggle('dim', !on);
       });
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === id)));
       count.textContent = kinds.length ? `${shown} of ${items.length} posts` : '';
@@ -88,18 +90,7 @@ const groups = [
   .lead { margin-top: var(--s6); padding-left: var(--s4); border-left: 3px solid var(--accent); font-size: 1.05rem; color: var(--muted); }
   .lead::before { content: 'Abstract'; display: block; margin-bottom: var(--s1); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .feature[hidden] { display: none; }
-  .feature { margin: var(--s8) 0 var(--s5); transition: border-color 0.2s ease; }
-  .feature:hover, .feature:focus-within { border-color: var(--accent); }
   /* the timeline fades in under the first item and out after the oldest */
   .list section:first-child :global(li:first-child::before) { mask-image: linear-gradient(transparent, #000 var(--s6)); }
   .list section:last-child :global(li:last-child::before) { bottom: calc(-1 * var(--s4)); background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 100% var(--fill, 0px), linear-gradient(var(--line) 30%, transparent); }
-  .text-block { padding: var(--s4) var(--s5) var(--s5); }
-  time { font-size: var(--label); }
-  .kind { margin-left: var(--s2); padding: 0 0.45rem; font-size: 0.78rem; vertical-align: 0.1em; }
-  .feature h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 300; letter-spacing: -0.02em; line-height: 1.2; margin: var(--s2) 0; }
-  /* the whole card is the link */
-  .feature a::after { content: ''; position: absolute; inset: 0; }
-  .feature a:hover { text-decoration: none; }
-  .text-block p { font-size: 0.95rem; }
 </style>

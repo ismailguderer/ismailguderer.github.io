@@ -54,6 +54,8 @@ const doiOf = (p: { doi?: string | null; url?: string | null }) =>
   .y { font-family: var(--display); font-weight: 400; font-size: var(--label); color: var(--muted); }
   .list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s5); }
   .title { font-weight: 550; line-height: 1.4; }
+  .doi a { text-decoration: underline; text-decoration-color: var(--link-line); text-decoration-thickness: var(--link-weight); }
+  .doi a:hover { text-decoration-color: currentColor; }
   .authors { margin-top: 0.2rem; color: var(--muted); }
   .authors strong { color: var(--ink); font-weight: 600; }
   .venue { margin-top: 0.1rem; }

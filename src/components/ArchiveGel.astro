@@ -1,0 +1,122 @@
+---
+// the archive as an electrophoresis gel: one lane per year, one band per post, grouped by type
+import type { CollectionEntry } from 'astro:content';
+import { fmt } from '../lib/cv';
+interface Props { posts: CollectionEntry<'news'>[]; }
+const { posts } = Astro.props;
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const first = Number(posts.at(-1)!.data.date.slice(0, 4));
+const last = Number(posts[0].data.date.slice(0, 4));
+const years = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+const withPosts = new Set(posts.map((p) => p.data.date.slice(0, 4)));
+
+const W = 1000, labelW = 56, laneW = (W - labelW - 12) / years.length;
+const top = 58, step = 18, H = top + months.length * step - 6;
+const rowY = (r: number) => top + r * step;
+const laneX = (y: number) => labelW + (y - first) * laneW + laneW / 2;
+// the METU years end and the FLI years begin between the 2023 and 2024 lanes
+const split = labelW + (2024 - first) * laneW;
+
+// posts of one month in a year sit side by side
+const monthOf = (p: CollectionEntry<'news'>) => (Number(p.data.date.slice(5, 7)) || 1) - 1;
+const crowd = new Map<string, number>();
+posts.forEach((p) => { const k = `${p.data.date.slice(0, 4)}/${monthOf(p)}`; crowd.set(k, (crowd.get(k) ?? 0) + 1); });
+const seen = new Map<string, number>();
+const bands = [...posts].reverse().map((p) => {
+  const y = Number(p.data.date.slice(0, 4));
+  const m = monthOf(p);
+  const key = `${y}/${m}`;
+  const n = seen.get(key) ?? 0;
+  seen.set(key, n + 1);
+  const total = crowd.get(key)!;
+  const w = (laneW * 0.64) / total;
+  return { p, w, x: laneX(y) - laneW * 0.32 + n * w + w / 2, cy: rowY(m) };
+});
+---
+<div class="gel-wrap" aria-hidden="true">
+  <div class="gel" data-gel>
+    <svg viewBox={`0 0 ${W} ${H}`} role="presentation" focusable="false">
+      <defs>
+        <filter id="gel-blur" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="1.8" /></filter>
+      </defs>
+      <line class="seam" x1={split} x2={split} y1="1" y2={H - 1} />
+      <text class="era-label" transform={`translate(${split - 8} ${rowY(11) + 6}) rotate(-90)`}>METU</text>
+      <text class="era-label" transform={`translate(${split + 14} ${rowY(11) + 6}) rotate(-90)`}>FLI</text>
+      {months.map((m, r) => (
+        <>
+          <text class="row-label" x="16" y={rowY(r) + 4}>{m}</text>
+          <line class="row-rule" x1={labelW} x2={W - 12} y1={rowY(r)} y2={rowY(r)} />
+        </>
+      ))}
+      {years.map((y) => (
+        <>
+          <line class="lane" x1={laneX(y)} x2={laneX(y)} y1="38" y2={H - 4} />
+          <rect class="well" x={laneX(y) - laneW * 0.32} y="30" width={laneW * 0.64} height="8" rx="2" />
+          {withPosts.has(String(y))
+            ? <a href={`#y${y}`} tabindex="-1"><text class="year" x={laneX(y)} y="20">{y}</text></a>
+            : <text class="year empty" x={laneX(y)} y="20">{y}</text>}
+        </>
+      ))}
+      {bands.map(({ p, x, w, cy }) => (
+        <a href={`/news/${p.id}/`} tabindex="-1" class="band-link" data-kind={p.data.kind} data-tip={`${fmt(p.data.date)} · ${p.data.kind}`} data-title={p.data.title}>
+          <rect class="glow" x={x - w / 2 + 1} y={cy - 3} width={w - 2} height="6" rx="3" filter="url(#gel-blur)" />
+          <rect class="band" x={x - w / 2 + 2} y={cy - 2} width={w - 4} height="4" rx="2" />
+          <rect class="hit" x={x - w / 2} y={cy - 8} width={w} height="16" />
+        </a>
+      ))}
+    </svg>
+    <div class="tip" hidden><span class="muted"></span><b></b></div>
+  </div>
+</div>
+
+<script>
+  const gel = document.querySelector<HTMLElement>('[data-gel]');
+  const tip = gel?.querySelector<HTMLElement>('.tip');
+  if (gel && tip) {
+    const [meta, title] = [tip.querySelector('span')!, tip.querySelector('b')!];
+    gel.querySelectorAll<SVGAElement>('.band-link').forEach((a) => {
+      a.addEventListener('mouseenter', () => {
+        meta.textContent = a.dataset.tip ?? '';
+        title.textContent = a.dataset.title ?? '';
+        tip.hidden = false;
+        const g = gel.getBoundingClientRect(), b = a.getBoundingClientRect();
+        const left = Math.min(Math.max(b.left - g.left + b.width / 2 - tip.offsetWidth / 2, 14), g.width - tip.offsetWidth - 14);
+        tip.style.left = `${left}px`;
+        // below the band, or above it when there is no room left in the gel
+        const below = b.top - g.top + b.height + 6;
+        tip.style.top = `${below + tip.offsetHeight > g.height ? b.top - g.top - tip.offsetHeight - 6 : below}px`;
+      });
+      a.addEventListener('mouseleave', () => { tip.hidden = true; });
+    });
+  }
+</script>
+
+<style>
+  .gel-wrap { margin-top: var(--s5); overflow-x: auto; min-width: 0; max-width: 100%; }
+  .gel { position: relative; min-width: 40rem; border: 1px solid var(--line); border-radius: var(--r); background: var(--rail-bg); }
+  svg { display: block; width: 100%; height: auto; border-radius: calc(var(--r) - 1px); }
+  /* METU years tinted red, FLI years green, both barely there */
+  .seam { stroke: var(--line); stroke-width: 1; }
+  .era-label { fill: var(--faint); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; }
+  .row-label { fill: var(--faint); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .row-rule { stroke: var(--line); stroke-dasharray: 2 5; opacity: 0.6; }
+  .lane { stroke: var(--line); opacity: 0.45; }
+  .well { fill: var(--bg); stroke: var(--line); }
+  .year { fill: var(--muted); font-size: 13.5px; text-anchor: middle; font-family: var(--mono, ui-monospace, Menlo, monospace); }
+  .year.empty { opacity: 0.45; }
+  a:hover .year { fill: var(--accent); }
+  .band, .glow { fill: color-mix(in srgb, var(--accent) 62%, var(--bg)); transition: fill 0.2s ease, opacity 0.2s ease; }
+  .glow { opacity: 0.35; }
+  .hit { fill: transparent; }
+  .band-link:hover .band, .band-link:hover .glow { fill: var(--accent); }
+  /* hovering a band greys the others */
+  .gel:has(.band-link:hover) .band-link:not(:hover) .band, .gel:has(.band-link:hover) .band-link:not(:hover) .glow { fill: var(--faint); opacity: 0.55; }
+  /* a type filter lights its bands and dims the rest */
+  .gel :global(.dim) .band, .gel :global(.dim) .glow { fill: var(--faint); opacity: 0.55; }
+  .gel :global(.lit) .band, .gel :global(.lit) .glow { fill: var(--accent); }
+  .tip { position: absolute; z-index: 2; display: grid; gap: 1px; padding: 6px 10px; border: 1px solid var(--accent); border-radius: 6px; background: var(--surface); font-size: 0.85rem; white-space: nowrap; pointer-events: none; }
+  .tip[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .band, .glow { transition: none; } }
+  @media print { .gel-wrap { display: none; } }
+</style>
