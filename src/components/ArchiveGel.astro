@@ -13,13 +13,16 @@ const monthOf = (p: CollectionEntry<'news'>) => (Number(p.data.date.slice(5, 7))
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 // a gel from lanes: each lane holds one year or a run of years
-interface Opts { W: number; labelW: number; right: number; top: number; step: number; fill: number; }
+interface Opts { W: number; labelW: number; right: number; top: number; step: number; fill: number; weights?: number[]; }
 const build = (lanes: number[][], o: Opts) => {
-  const laneW = (o.W - o.labelW - o.right) / lanes.length;
+  // lane widths share the plot in proportion to their weights
+  const weights = o.weights ?? lanes.map(() => 1);
+  const unit = (o.W - o.labelW - o.right) / weights.reduce((a, b) => a + b, 0);
+  const widthOf = (i: number) => weights[i] * unit;
   const H = o.top + months.length * o.step - 6;
   const rowY = (r: number) => o.top + r * o.step;
   const laneOf = (y: number) => lanes.findIndex((l) => l.includes(y));
-  const laneLeft = (i: number) => o.labelW + i * laneW;
+  const laneLeft = (i: number) => o.labelW + weights.slice(0, i).reduce((a, b) => a + b, 0) * unit;
   // the METU years end and the FLI years begin between the 2023 and 2024 lanes
   const split = laneLeft(laneOf(2024));
   const crowd = new Map<string, number>();
@@ -33,22 +36,22 @@ const build = (lanes: number[][], o: Opts) => {
     const n = seen.get(key) ?? 0;
     seen.set(key, n + 1);
     // each year has a slot in its lane; posts of one month in a year share the slot
-    const slot = (laneW * o.fill) / lanes[i].length;
+    const slot = (widthOf(i) * o.fill) / lanes[i].length;
     const w = slot / crowd.get(key)!;
-    const x = laneLeft(i) + (laneW * (1 - o.fill)) / 2 + lanes[i].indexOf(y) * slot + n * w + w / 2;
+    const x = laneLeft(i) + (widthOf(i) * (1 - o.fill)) / 2 + lanes[i].indexOf(y) * slot + n * w + w / 2;
     return { p, w, x, cy: rowY(m) };
   });
   const cols = lanes.map((l, i) => {
     const latest = [...l].reverse().find((y) => withPosts.has(y));
     const label = l.length === 1 ? String(l[0]) : `${l[0]}\u2013${String(l.at(-1)).slice(2)}`;
-    return { label, x: laneLeft(i) + laneW / 2, link: latest && `#y${latest}` };
+    return { label, x: laneLeft(i) + widthOf(i) / 2, w: widthOf(i), link: latest && `#y${latest}` };
   });
-  return { ...o, laneW, H, rowY, split, bands, cols };
+  return { ...o, H, rowY, split, bands, cols };
 };
 
 const wide = build(range(first, last).map((y) => [y]), { W: 1000, labelW: 56, right: 12, top: 58, step: 18, fill: 0.64 });
-// on phones the early years share lanes so the gel fits without scrolling
-const narrow = build([range(first, 2016), range(2017, 2020), range(2021, 2023), [2024], [2025], [2026]], { W: 340, labelW: 34, right: 6, top: 50, step: 17, fill: 0.8 });
+// on phones the early years share lanes so the gel fits without scrolling; the METU lanes are wider to fit their labels
+const narrow = build([range(first, 2016), range(2017, 2020), range(2021, 2023), [2024], [2025], [2026]], { W: 340, labelW: 34, right: 0, top: 58, step: 17, fill: 0.8, weights: [1.4, 1.4, 1.4, 0.85, 0.85, 0.85] });
 const gels = [wide, narrow];
 ---
 <div class="gel-wrap" aria-hidden="true">
@@ -70,7 +73,7 @@ const gels = [wide, narrow];
         {g.cols.map((c) => (
           <>
             <line class="lane" x1={c.x} x2={c.x} y1={g.top - 20} y2={g.H - 4} />
-            <rect class="well" x={c.x - (g.laneW * g.fill) / 2} y={g.top - 28} width={g.laneW * g.fill} height="8" rx="2" />
+            <rect class="well" x={c.x - (c.w * g.fill) / 2} y={g.top - 28} width={c.w * g.fill} height="8" rx="2" />
             {c.link
               ? <a href={c.link} tabindex="-1"><text class="year" x={c.x} y={g.top - 38}>{c.label}</text></a>
               : <text class="year empty" x={c.x} y={g.top - 38}>{c.label}</text>}
@@ -149,6 +152,8 @@ const gels = [wide, narrow];
   /* phones get the narrow gel with grouped years, everything else the wide one */
   .narrow { display: none; }
   @media (max-width: 47.99rem) {
+    /* the page's 94% column leaves more room on the right; the gel takes the full width so both sides match */
+    :global(.news-main) > div.gel-wrap { width: 100%; max-width: none; }
     .wide { display: none; }
     .narrow { display: block; }
     .narrow .row-label { font-size: 12px; }
