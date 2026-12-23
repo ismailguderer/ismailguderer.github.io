@@ -138,6 +138,8 @@ const gels = [wide, narrow];
   .band, .glow { fill: color-mix(in srgb, var(--accent) 62%, var(--bg)); transition: fill 0.2s ease, opacity 0.2s ease; }
   .glow { opacity: 0.35; }
   .hit { fill: transparent; }
+  /* a tapped band keeps no focus ring or tap flash: it turns blue and the rest go grey */
+  .band-link { outline: none; -webkit-tap-highlight-color: transparent; }
   .band-link:hover .band, .band-link:hover .glow { fill: var(--accent); }
   /* hovering a band greys the others */
   .gel:has(.band-link:hover) .band-link:not(:hover) .band, .gel:has(.band-link:hover) .band-link:not(:hover) .glow { fill: var(--faint); opacity: 0.55; }

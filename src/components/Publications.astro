@@ -64,18 +64,30 @@ const stories = await storiesByDoi();
   .authors { margin-top: 0.2rem; color: var(--muted); }
   .authors strong { color: var(--ink); font-weight: 600; }
   .venue { margin-top: 0.1rem; }
-  /* the story link shares the DOI line, set off by a hairline */
+  /* the read more link shares the DOI line, set off by a hairline; on a line of its own it loses the hairline */
   .doi { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s3); }
   .doi .story { padding-left: var(--s3); border-left: 1px solid var(--line); color: var(--accent); text-decoration: none; }
+  .doi .story.alone { padding-left: 0; border-left: 0; }
   .doi .story:hover { text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: var(--link-weight); }
   @media print { .doi .story { display: none; } }
   .doi { margin-top: 0.1rem; font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
-  .status { margin-left: var(--s2); padding: 0 0.45rem; font-size: 0.78rem; font-style: normal; }
+  /* the gap sits after the venue, so a tag that wraps to the next line starts flush left */
+  .venue em { margin-right: var(--s2); }
+  .status { padding: 0 0.45rem; font-size: 0.78rem; font-style: normal; }
   .pub[hidden], .year[hidden] { display: none; }
   @media print { .pub[hidden] { display: list-item; } .year[hidden] { display: grid; } }
 </style>
 
 <script>
+  // a read more link that wraps below its DOI starts the line flush left, without the hairline
+  const mark = () => document.querySelectorAll<HTMLElement>('.doi .story').forEach((s) => {
+    const doi = s.previousElementSibling as HTMLElement;
+    s.classList.toggle('alone', s.offsetTop > doi.offsetTop + doi.offsetHeight / 2);
+  });
+  mark();
+  addEventListener('resize', mark);
+  document.fonts?.ready.then(mark);
+
   const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
   chips.forEach((chip) =>
     chip.addEventListener('click', () => {
