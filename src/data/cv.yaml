@@ -45,7 +45,7 @@ interests: [Ageing, Cancer, Computational Biology, Metagenomics, Transcriptomics
 # groups keep this order; items are sorted alphabetically
 skills:
   - group: Laboratory Techniques
-    items: [Bacterial Transformation, Cell Culture, Cell Cycle Assays, Cloning, Flow Cytometry, Gel Electrophoresis, Lentivirus Production and Transduction, Motility Assays, Nanopore Library Preparation, Nanopore Single-Cell Library Preparation (10x cDNA), PCR and qRT-PCR, Proliferation Assays, Protein Isolation, RNA and DNA Isolation, SDS-PAGE and Western Blotting, Transfection]
+    items: [Bacterial Transformation, Cell Culture, Cell Cycle Assays, Cloning, Flow Cytometry, Gel Electrophoresis, Lentivirus Production and Transduction, Motility Assays, Nanopore Library Preparation, PCR and qRT-PCR, Proliferation Assays, Protein Isolation, RNA and DNA Isolation, SDS-PAGE and Western Blotting, Transfection]
   - group: Programming
     items: [Bash, C, CSS, Git, HPC Clusters (SGE), HTML, JavaScript, Linux, Python, R, R Markdown, React]
   - group: Omics
