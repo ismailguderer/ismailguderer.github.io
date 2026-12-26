@@ -149,7 +149,9 @@ const { posts, year, top } = Astro.props;
       pending = 0;
       const now = rows().filter((r) => !r.classList.contains('year'));
       if (list.length && rows().length !== list.length) { list = []; cur = null; front = target = 0; paint(); }
-      const mid = innerHeight * 0.5;
+      // over the last half screen of the page the reading point slides from mid-screen to the bottom
+      const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+      const mid = innerHeight * 0.5 + Math.max(innerHeight * 0.5 - left, 0);
       const at = now.filter((r) => r.getBoundingClientRect().top < mid).at(-1) ?? null;
       set(at);
     };
