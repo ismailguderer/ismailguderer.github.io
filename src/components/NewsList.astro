@@ -98,7 +98,7 @@ const { posts, year, top } = Astro.props;
     });
   };
   const tick = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
     last = now;
     const d = dt / STEP;
     // retracting from below the screen: the part nobody can see goes at once
@@ -141,8 +141,26 @@ const { posts, year, top } = Astro.props;
     clearTimeout(timer);
     if (li) set(li); else timer = window.setTimeout(() => set(null), 120);
   };
-  document.addEventListener('mouseover', (e) => go(rowOf(e)));
-  document.addEventListener('mouseout', (e) => { if (!(e as MouseEvent).relatedTarget) go(null); });
-  document.addEventListener('focusin', (e) => go(rowOf(e)));
-  document.addEventListener('focusout', () => go(null));
+  // on touch screens in the archive the line follows the scroll: the row at mid-screen is the current one
+  const follow = matchMedia('(hover: none)').matches && !!document.querySelector('[data-gel]');
+  if (follow) {
+    let pending = 0;
+    const update = () => {
+      pending = 0;
+      const now = rows().filter((r) => !r.classList.contains('year'));
+      if (list.length && rows().length !== list.length) { list = []; cur = null; front = target = 0; paint(); }
+      const mid = innerHeight * 0.5;
+      const at = now.filter((r) => r.getBoundingClientRect().top < mid).at(-1) ?? null;
+      set(at);
+    };
+    const queue = () => { if (!pending) pending = requestAnimationFrame(update); };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', () => { list = []; queue(); });
+    queue();
+  } else {
+    document.addEventListener('mouseover', (e) => go(rowOf(e)));
+    document.addEventListener('mouseout', (e) => { if (!(e as MouseEvent).relatedTarget) go(null); });
+    document.addEventListener('focusin', (e) => go(rowOf(e)));
+    document.addEventListener('focusout', () => go(null));
+  }
 </script>
